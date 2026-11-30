@@ -44,15 +44,15 @@ select,input[type=text]{width:100%;padding:13px;border:2px solid var(--line);bor
 .room{width:100%;max-width:560px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px 8px}
 .prog{font-size:14px;opacity:.8;margin-bottom:4px}
 .qtitle{font-weight:900;font-size:22px;margin-bottom:12px;text-align:center}
-svg.av{width:min(70vw,300px);height:auto}
-.mouth{transform-origin:160px 190px}
-.talk .mouth{animation:talk .32s infinite alternate}
-@keyframes talk{from{transform:scaleY(.4)}to{transform:scaleY(1.7)}}
-@media (prefers-reduced-motion:reduce){.talk .mouth{animation:none}}
+img.av{width:min(70vw,300px);aspect-ratio:1;object-fit:cover;border-radius:24px;box-shadow:0 14px 44px #0005}
+.talk.av{animation:avatarTalk .42s ease-in-out infinite alternate}
+@keyframes avatarTalk{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.talk.av{animation:none}}
 .cap{background:rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;font-size:17px;line-height:1.6;margin:14px 0 0;width:100%}
 .wait{font-size:14px;opacity:.75;padding:0 18px 28px}
 #cam{position:fixed;inset:0;background:#000;padding:0;max-width:none;z-index:5}
 #cam.on{display:block}
+#cam.face-only .guide,#cam.face-only #toast,#cam.face-only .top,#cam.face-only .bot{display:none!important}
 #me{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .guide{position:absolute;left:50%;top:42%;width:62%;max-width:300px;aspect-ratio:3/4;transform:translate(-50%,-50%);border:2px dashed rgba(255,255,255,.35);border-radius:50% 50% 14px 14px/42% 42% 14px 14px;pointer-events:none}
 .top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 24px;display:flex;justify-content:space-between;align-items:center;color:#fff;background:linear-gradient(#000a,#0000);font-weight:700}
@@ -111,7 +111,7 @@ details p{color:var(--ink);background:var(--acc2);padding:10px;border-radius:10p
     <p class="mute" id="tdesc" style="margin:10px 0 0"></p>
   </div>
   <p class="mute">기업별 면접 유형과 질문은 연습용 예시입니다. 실제 전형은 해당 기업의 채용공고에서 확인하세요.</p>
-  <p class="mute">조용한 곳에서 휴대폰을 세워 두고 얼굴과 상반신이 보이게 앉으세요. 영상은 이 휴대폰 안에서만 처리·보관되고 서버로 전송되지 않습니다.</p>
+  <p class="mute">조용한 곳에서 휴대폰을 세워 두고 얼굴과 상반신이 보이게 앉으세요. 답변 중에는 화면을 두 번 누르면 답변을 마치고 다음 질문으로 넘어갑니다. 녹화 영상은 앱 서버에 업로드되지 않습니다. 음성 받아쓰기는 브라우저의 음성 인식 기능을 사용하며, 처리 방식은 브라우저 제공사의 정책에 따라 다를 수 있습니다.</p>
   <button id="go" class="big" disabled>연습하기</button>
   <div id="err" class="err" role="alert"></div>
 </main>
@@ -120,18 +120,7 @@ details p{color:var(--ink);background:var(--acc2);padding:10px;border-radius:10p
   <div class="room">
     <div class="prog" id="prog"></div>
     <div class="qtitle" id="qtitle"></div>
-    <svg class="av" id="av" viewBox="0 0 320 360" role="img" aria-label="면접관">
-      <rect width="320" height="360" rx="24" fill="#1d3354"/>
-      <path d="M40 360c0-70 50-105 120-105s120 35 120 105z" fill="#27344a"/>
-      <path d="M128 258l32 52 32-52z" fill="#f4f6fa"/><path d="M154 276l6 34 6-34z" fill="#b3262e"/>
-      <rect x="140" y="214" width="40" height="46" rx="10" fill="#e8b999"/>
-      <ellipse cx="160" cy="150" rx="62" ry="74" fill="#f2c9a8"/>
-      <path d="M96 140c-4-62 40-88 74-82 44 6 60 42 54 82-10-28-28-42-62-42s-52 14-66 42z" fill="#2a2420"/>
-      <ellipse cx="136" cy="146" rx="6" ry="7" fill="#2a2420"/><ellipse cx="184" cy="146" rx="6" ry="7" fill="#2a2420"/>
-      <path d="M124 130q12-8 24-2M172 128q12-6 24 2" stroke="#2a2420" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <path d="M160 152v22" stroke="#d9a784" stroke-width="3" stroke-linecap="round"/>
-      <ellipse class="mouth" cx="160" cy="190" rx="16" ry="6" fill="#8a3b34"/>
-    </svg>
+    <img class="av" id="av" src="assets/interviewer.jpg" alt="봉쌤 면접관">
     <div class="cap" id="cap"></div>
   </div>
   <div class="wait">면접관이 질문하고 있습니다. 질문이 끝나면 카메라 화면으로 바뀝니다.</div>
@@ -246,7 +235,7 @@ async function build(){
 
 /* ---------- 진행 ---------- */
 var synth=window.speechSynthesis,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-var stream=null,qs=[],idx=0,items=[],cur=null,voiceKo=null;
+var stream=null,qs=[],idx=0,items=[],cur=null,voiceKo=null,lastFaceTap=0;
 $("go").onclick=async function(){
   $("err").textContent="";
   try{if(synth){synth.cancel();synth.speak(new SpeechSynthesisUtterance(""))}}catch(e){}
@@ -280,23 +269,66 @@ function speak(text,cb){
 }
 if(synth)synth.onvoiceschanged=function(){voiceKo=null};
 
+function recognitionErrorMessage(code){
+  if(code==="not-allowed"||code==="service-not-allowed")return "브라우저의 마이크 음성 인식 권한이 거부되어 이 답변은 글 분석이 제한됐어요.";
+  if(code==="audio-capture")return "마이크를 사용할 수 없어 답변 음성을 인식하지 못했어요.";
+  if(code==="language-not-supported")return "브라우저에서 한국어 음성 인식을 지원하지 않아요.";
+  if(code==="network")return "음성 인식 연결이 끊겼어요. 네트워크가 안정된 뒤 다시 시도해 주세요.";
+  return "음성 인식이 중단되어 이 답변의 글 분석이 일부 제한됐어요.";
+}
+function scheduleRecognitionRestart(c,delay){
+  clearTimeout(c.srTimer);
+  c.srTimer=setTimeout(function(){
+    c.srTimer=null;if(!c.running||c.srFatal||!c.sr)return;
+    try{c.sr.start()}catch(e){
+      c.srFailures++;
+      if(c.srFailures>=3){c.srFatal=true;c.running=false;c.srIssue="음성 인식이 여러 번 중단되어 이 답변의 글 분석이 제한됐어요."}
+      else scheduleRecognitionRestart(c,500);
+    }
+  },delay);
+}
+function startRecognition(c){
+  if(!SR){c.srIssue="이 브라우저는 한국어 음성 인식을 지원하지 않아 답변 글 분석을 사용할 수 없어요.";return}
+  try{
+    c.sr=new SR();c.sr.lang="ko-KR";c.sr.continuous=true;c.sr.interimResults=true;c.sr.maxAlternatives=1;
+    c.sr.onresult=function(ev){
+      var f="",i="";
+      for(var k=ev.resultIndex;k<ev.results.length;k++){
+        if(ev.results[k].isFinal)f+=ev.results[k][0].transcript+" ";
+        else i+=ev.results[k][0].transcript;
+      }
+      if(f){c.text+=f;c.srFailures=0;c.srIssue=""}
+      c.interim=i;$("live").textContent=(c.text+c.interim).slice(-90);
+    };
+    c.sr.onerror=function(ev){
+      var code=ev&&ev.error||"unknown";
+      if(code==="no-speech"||code==="aborted")return;
+      c.srIssue=recognitionErrorMessage(code);
+      if(code==="not-allowed"||code==="service-not-allowed"||code==="audio-capture"||code==="language-not-supported"){
+        c.srFatal=true;c.running=false;return;
+      }
+      c.srFailures++;
+      if(c.srFailures>=3){c.srFatal=true;c.running=false;c.srIssue="음성 인식 연결이 반복해서 끊겨 이 답변의 글 분석이 제한됐어요."}
+    };
+    c.sr.onend=function(){
+      if(c.stopping){completeStop(c);return}
+      if(!c.running||c.srFatal)return;
+      scheduleRecognitionRestart(c,300);
+    };
+    c.running=true;c.sr.start();
+  }catch(e){c.sr=null;c.running=false;c.srIssue="음성 인식을 시작하지 못했어요. Chrome 또는 Safari에서 마이크 권한을 확인해 주세요."}
+}
 function startAnswer(){
-  var T=qs[idx];show("cam");
+  var T=qs[idx];show("cam");$("cam").classList.add("face-only");lastFaceTap=0;
   $("camq").textContent=T.t+" · "+T.q;$("live").textContent="";
   var c={t0:Date.now(),chunks:[],text:"",interim:"",rms:[],faceTot:0,faceOk:0,lim:T.lim,timers:[],mime:""};cur=c;
   ["video/webm;codecs=vp8,opus","video/webm","video/mp4"].some(function(m){if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)){c.mime=m;return true}return false});
   try{c.rec=new MediaRecorder(stream,c.mime?{mimeType:c.mime}:undefined)}catch(e){c.rec=null}
   if(c.rec){c.rec.ondataavailable=function(e){if(e.data&&e.data.size)c.chunks.push(e.data)};c.rec.onstop=function(){finish(c)};c.rec.start(1000)}
-  if(SR){
-    try{
-      c.sr=new SR();c.sr.lang="ko-KR";c.sr.continuous=true;c.sr.interimResults=true;
-      c.sr.onresult=function(ev){var f="",i="";for(var k=ev.resultIndex;k<ev.results.length;k++){if(ev.results[k].isFinal)f+=ev.results[k][0].transcript+" ";else i+=ev.results[k][0].transcript}c.text+=f;c.interim=i;$("live").textContent=(c.text+c.interim).slice(-70)};
-      c.sr.onend=function(){if(c.running){try{c.sr.start()}catch(e){}}};
-      c.running=true;c.sr.start();
-    }catch(e){c.sr=null}
-  }
+  startRecognition(c);
   try{
     var AC=window.AudioContext||window.webkitAudioContext;c.ac=new AC();
+    if(c.ac.state==="suspended"&&c.ac.resume)c.ac.resume().catch(function(){});
     var src=c.ac.createMediaStreamSource(stream);c.an=c.ac.createAnalyser();c.an.fftSize=1024;src.connect(c.an);
     var buf=new Float32Array(c.an.fftSize);
     c.timers.push(setInterval(function(){c.an.getFloatTimeDomainData(buf);var s=0;for(var j=0;j<buf.length;j++)s+=buf[j]*buf[j];c.rms.push(Math.sqrt(s/buf.length))},100));
@@ -314,13 +346,24 @@ function startAnswer(){
   function tick(){var left=Math.max(0,c.lim-Math.floor((Date.now()-c.t0)/1000));$("time").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");if(left<=0)stopAnswer()}
   tick();c.timers.push(setInterval(tick,250));
 }
+$("cam").addEventListener("pointerup",function(){
+  if(!cur||cur.stopped)return;var now=Date.now();
+  if(now-lastFaceTap<420){lastFaceTap=0;stopAnswer()}else lastFaceTap=now;
+});
 $("done").onclick=function(){stopAnswer()};
-function stopAnswer(){
-  var c=cur;if(!c||c.stopped)return;c.stopped=true;c.dur=(Date.now()-c.t0)/1000;
-  c.timers.forEach(clearInterval);c.running=false;
-  try{c.sr&&c.sr.stop()}catch(e){}try{c.ac&&c.ac.close()}catch(e){}
-  $("toast").style.display="none";
+function completeStop(c){
+  if(!c||c.finalized)return;c.finalized=true;clearTimeout(c.srTimer);clearTimeout(c.finalizeTimer);
   if(c.rec&&c.rec.state!=="inactive"){try{c.rec.stop()}catch(e){finish(c)}}else finish(c);
+}
+function stopAnswer(){
+  var c=cur;if(!c||c.stopped)return;c.stopped=true;c.stopping=true;c.dur=(Date.now()-c.t0)/1000;
+  c.timers.forEach(clearInterval);c.running=false;clearTimeout(c.srTimer);
+  try{c.ac&&c.ac.close()}catch(e){}
+  $("toast").style.display="none";
+  if(c.sr){
+    c.finalizeTimer=setTimeout(function(){completeStop(c)},1200);
+    try{c.sr.stop()}catch(e){completeStop(c)}
+  }else completeStop(c);
 }
 function finish(c){
   if(c.done)return;c.done=true;
@@ -348,6 +391,7 @@ function analyze(c,T){
     if(silentR>.5)bad("말이 멈춘 시간이 길어요(약 "+Math.round(silentR*100)+"%). 말할 내용을 3단계로 미리 정리해 두세요.",12);else good("말이 자연스럽게 이어졌어요.");
   }
   var recOk=!!SR&&chars>=8,fillers=0;
+  if(!c.srIssue&&!SR)c.srIssue="이 브라우저는 한국어 음성 인식을 지원하지 않아 답변 글 분석을 사용할 수 없어요.";
   if(SR&&chars<8&&dur>10)bad("음성이 잘 인식되지 않았어요. 또박또박 말하고 마이크를 가리지 마세요.",8);
   if(recOk){
     text.split(/\s+/).forEach(function(w){if(/^(음+|어+|그+|아+|저기|약간|뭐|뭐랄까|이제)[,.]?$/.test(w))fillers++});
@@ -367,7 +411,7 @@ function analyze(c,T){
   if(c.faceTot>3){face=c.faceOk/c.faceTot;if(face<.7)bad("얼굴이 화면 가운데에서 자주 벗어났어요("+Math.round(face*100)+"%만 위치 유지). 휴대폰 높이를 눈높이에 맞춰 보세요.",10);else good("얼굴이 화면 안에 안정적으로 있었어요.")}
   score=Math.max(30,Math.min(100,score));
   var blob=c.chunks.length?new Blob(c.chunks,{type:c.mime||"video/webm"}):null;
-  return {t:T.t,q:T.q,kind:T.kind,intro:T.intro,follow:!!T.follow,blob:blob,dur:dur,text:text,cpm:cpm,fill:fillers,face:face,fb:fb,score:score,recOk:recOk};
+  return {t:T.t,q:T.q,kind:T.kind,intro:T.intro,follow:!!T.follow,blob:blob,dur:dur,text:text,cpm:cpm,fill:fillers,face:face,fb:fb,score:score,recOk:recOk,srIssue:c.srIssue||""};
 }
 
 /* ---------- 결과 / 기록 보기 ---------- */
@@ -396,6 +440,7 @@ function view(s){
   s.items.forEach(function(r,i){
     h+="<div class='card qc'><h3><span class='sc'>"+r.score+"점</span>"+(i+1)+". "+esc(r.t)+"</h3><p class='mute'>"+esc(r.q)+"</p>";
     h+="<div class='stats'><span>답변 <b>"+r.dur+"초</b></span>"+(r.recOk?"<span>속도 <b>"+r.cpm+"자/분</b></span><span>군말 <b>"+r.fill+"회</b></span>":"")+(r.face!==null?"<span>얼굴 위치 <b>"+Math.round(r.face*100)+"%</b></span>":"")+"</div>";
+    if(r.srIssue)h+="<p class='mute' role='status'>"+esc(r.srIssue)+"</p>";
     h+="<ul class='fb'>"+r.fb.map(function(f){return "<li"+(f.w?" class='w'":"")+">"+esc(f.m)+"</li>"}).join("")+"</ul>";
     h+="<details><summary>답변 가이드</summary><p>"+esc(GUIDE[r.intro?"자기소개":r.follow?"꼬리":r.kind])+"</p></details></div>";
   });
