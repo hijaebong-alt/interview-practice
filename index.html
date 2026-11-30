@@ -422,7 +422,7 @@ function finish(c){
     if(hint)hint.textContent="녹화 음성을 기기에서 다시 인식 중입니다. 잠시 기다려 주세요.";
     transcribeRecordedAudio(c.audioBlob).then(function(result){
       var cleaned=String(result||"").replace(/^\s*\[.*?\]\s*$/,"").trim();
-      if(cleaned.replace(/\\s/g,"").length>n){c.text=cleaned;c.interim="";c.srIssue="실시간 인식이 부족해 녹화 음성을 기기에서 다시 인식했습니다."}
+      if(cleaned.replace(/\s/g,"").length>n){c.text=cleaned;c.interim="";c.srIssue="실시간 인식이 부족해 녹화 음성을 기기에서 다시 인식했습니다."}
       else if(!n)c.srIssue="녹화 음성에서도 답변을 인식하지 못했어요. 조용한 곳에서 마이크 가까이 또박또박 말해 주세요.";
     }).catch(function(){
       if(!n)c.srIssue="자동 음성인식에 실패했어요. 인터넷 연결을 확인하거나 답변 텍스트를 직접 입력해 주세요.";
