@@ -519,7 +519,7 @@ function view(s){
   });
   h+="</div>";
   /* 영상 */
-  h+="<div class='panel'>";
+  h+="<div class='panel'><div class='card'><h2>AI로 바로 피드백 받기</h2><p class='mute'>휴대폰 공유 메뉴에서 AI 앱을 선택하면 질문·답변 파일, 요청문, 녹화 영상을 함께 보냅니다. 직접 공유를 지원하지 않으면 ZIP 파일을 내려받아 AI 앱에 첨부하세요.</p><div class='btns'><button class='ghost' id='shareai'>AI 앱으로 보내기</button><button class='ghost' id='savebundle'>질문·영상 한 파일로 저장(.zip)</button></div><p class='mute' id='bundle-status' role='status'></p></div>";
   s.items.forEach(function(r,i){
     h+="<div class='card qc'><h3>"+(i+1)+". "+esc(r.t)+" <span class='mute'>("+r.dur+"초)</span></h3>";
     if(r.blob){var u=URL.createObjectURL(r.blob);urls.push(u);var ext=/mp4/.test(r.blob.type)?"mp4":"webm";
@@ -540,17 +540,78 @@ function view(s){
     area.onchange=function(){clearTimeout(editSaveTimer);DB.put(s).then(function(){var st=$("editstatus");if(st)st.textContent="수정한 답변을 이 기기에 저장했어요."})};
   });
   
-  function all(){
-    var prompt="특성화고 "+(s.major==="e"?"전기전자":"기계금속")+" 분야 면접 연습입니다. 답변 텍스트와 첨부한 질문별 영상 또는 음성 파일을 함께 확인해 친절하고 구체적인 피드백을 해 주세요. 답변 텍스트가 비어 있으면 첨부 음성/영상에서 학생 답변을 먼저 전사한 뒤 평가해 주세요.\n\n각 질문별로 1) 답변의 핵심과 질문 적합성 2) 구체적인 경험·행동·결과가 드러나는지 3) 말의 속도·명료성·불필요한 반복(영상에서 판단 가능한 범위) 4) 표정·시선·자세(영상에서 확인되는 사실만) 5) 잘한 점 2가지와 개선할 점 2가지 6) 학생 말투를 살린 개선 답변 예시를 제시해 주세요. 보이지 않거나 들리지 않는 내용은 추측하지 말고, 답변 글과 영상을 구분해 평가해 주세요. 학생을 낙인찍거나 외모·성격을 단정하지 말고 격려하는 표현을 써 주세요.";
-    var answers=s.items.map(function(r,i){return "질문 "+(i+1)+": "+r.t+"\n면접관 질문: "+r.q+"\n학생 음성인식 답변: "+(r.text||"(인식된 답변 없음)")+"\n앱의 연습 피드백: "+r.fb.map(function(f){return (f.w?"개선: ":"좋은 점: ")+f.m}).join("; ")}).join("\n\n");
-    return prompt+"\n\n[질문과 답변]\n"+answers+"\n\n첨부된 영상은 질문 순서대로 확인해 주세요.";
+  function feedbackPrompt(){
+    return "특성화고 "+(s.major==="e"?"전기전자":"기계금속")+" 분야 면접 연습입니다. 첨부한 질문·답변 파일과 질문별 녹화 영상 또는 음성 파일을 확인해 학생에게 친절하고 구체적인 피드백을 해 주세요. 답변 글이 비어 있으면 첨부 음성/영상에서 학생 답변을 먼저 전사한 뒤 평가해 주세요.\n\n질문별로 1) 질문에 맞게 답했는지 2) 구체적인 경험·행동·결과가 드러나는지 3) 말의 속도·명료성·불필요한 반복(음성에서 확인 가능한 범위) 4) 표정·시선·자세(영상에서 보이는 사실만) 5) 잘한 점 2가지와 개선할 점 2가지 6) 학생 말투를 살린 개선 답변 예시를 적어 주세요. 들리지 않거나 보이지 않는 내용은 추측하지 말고, 외모나 성격을 단정하지 말아 주세요. 마지막에 다음 연습에서 먼저 고칠 점 3가지를 정리해 주세요.";
+  }
+  function questionAnswers(){
+    return s.items.map(function(r,i){return "질문 "+(i+1)+": "+r.t+"\n면접관 질문: "+r.q+"\n학생 음성인식 답변: "+(r.text||"(인식된 답변 없음)")+"\n앱의 연습 피드백: "+r.fb.map(function(f){return (f.w?"개선: ":"좋은 점: ")+f.m}).join("; ")}).join("\n\n");
+  }
+  function all(){return feedbackPrompt()+"\n\n[질문과 답변]\n"+questionAnswers()+"\n\n첨부 영상과 음성을 질문 순서대로 확인해 주세요."}
+  function packageFiles(){
+    var stamp=fmt(s.ts).replace(/[ :]/g,"_");
+    var files=[
+      {name:"면접_질문과답변.txt",blob:new Blob([questionAnswers()],{type:"text/plain;charset=utf-8"}),type:"text/plain"},
+      {name:"AI_피드백_요청문.txt",blob:new Blob([feedbackPrompt()],{type:"text/plain;charset=utf-8"}),type:"text/plain"}
+    ];
+    s.items.forEach(function(r,i){
+      var no=String(i+1).padStart(2,"0"),base=no+"_"+String(r.t||"질문").replace(/[\\/:*?"<>|]/g,"_");
+      if(r.blob){var ve=/mp4/i.test(r.blob.type)?"mp4":"webm";files.push({name:base+"."+ve,blob:r.blob,type:r.blob.type||"video/"+ve})}
+      if(r.audioBlob){var ae=/mp4/i.test(r.audioBlob.type)?"m4a":"webm";files.push({name:no+"_답변음성."+ae,blob:r.audioBlob,type:r.audioBlob.type||"audio/"+ae})}
+    });
+    return {files:files,stamp:stamp};
+  }
+  function downloadBlob(blob,name){
+    var url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},30000);
+  }
+  function crc32(bytes){
+    var crc=0xffffffff;
+    for(var i=0;i<bytes.length;i++){crc^=bytes[i];for(var j=0;j<8;j++)crc=(crc&1)?(crc>>>1)^0xedb88320:crc>>>1}
+    return (crc^0xffffffff)>>>0;
+  }
+  async function createZip(files){
+    var parts=[],central=[],offset=0,enc=new TextEncoder(),now=new Date();
+    var dosTime=(now.getHours()<<11)|(now.getMinutes()<<5)|(Math.floor(now.getSeconds()/2));
+    var dosDate=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+    for(var i=0;i<files.length;i++){
+      var f=files[i],name=enc.encode(f.name),buffer=await f.blob.arrayBuffer(),size=buffer.byteLength;
+      if(size>0xffffffff||offset+size>0xffffffff)throw new Error("압축 파일 크기가 너무 큽니다.");
+      var crc=crc32(new Uint8Array(buffer)),local=new Uint8Array(30+name.length),lv=new DataView(local.buffer);
+      lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(8,0,true);
+      lv.setUint16(10,dosTime,true);lv.setUint16(12,dosDate,true);lv.setUint32(14,crc,true);lv.setUint32(18,size,true);lv.setUint32(22,size,true);
+      lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);local.set(name,30);parts.push(local,f.blob);
+      var head=new Uint8Array(46+name.length),cv=new DataView(head.buffer);
+      cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);
+      cv.setUint16(12,dosTime,true);cv.setUint16(14,dosDate,true);cv.setUint32(16,crc,true);cv.setUint32(20,size,true);cv.setUint32(24,size,true);
+      cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint16(36,0,true);
+      cv.setUint32(38,0,true);cv.setUint32(42,offset,true);head.set(name,46);central.push(head);offset+=local.length+size;
+    }
+    var centralSize=central.reduce(function(n,h){return n+h.length},0),endRecord=new Uint8Array(22),ev=new DataView(endRecord.buffer);
+    ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);
+    ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);
+    return new Blob(parts.concat(central,[endRecord]),{type:"application/zip"});
+  }
+  function saveBundle(btn){
+    var pkg=packageFiles();btn.disabled=true;$("bundle-status").textContent="질문·답변과 영상을 한 파일로 묶고 있어요…";
+    createZip(pkg.files).then(function(zip){downloadBlob(zip,"면접자료_"+pkg.stamp+".zip");$("bundle-status").textContent="면접자료 ZIP 파일을 저장했어요."})
+      .catch(function(e){$("bundle-status").textContent=e&&e.message?e.message:"파일을 묶지 못했어요."})
+      .then(function(){btn.disabled=false});
   }
   $("cp").onclick=function(){
     var btn=$("cp"),value=all();
     function fallback(){var ta=document.createElement("textarea");ta.value=value;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.remove();btn.textContent=ok?"복사되었어요. AI 앱에 붙여넣으세요":"복사할 수 없어요. 브라우저 권한을 확인해 주세요."}
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(value).then(function(){btn.textContent="복사되었어요. AI 앱에 붙여넣으세요"}).catch(fallback);else fallback();
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(value).then(function(){$("cp").textContent="복사되었어요. AI 앱에 붙여넣으세요"}).catch(fallback);else fallback();
   };
-  $("sv").onclick=function(){var u=URL.createObjectURL(new Blob([all()],{type:"text/plain;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download="면접답변_"+fmt(s.ts).replace(/[ :]/g,"_")+".txt";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000)};
+  $("sv").onclick=function(){downloadBlob(new Blob([all()],{type:"text/plain;charset=utf-8"}),"면접_질문답변_AI요청문_"+fmt(s.ts).replace(/[ :]/g,"_")+".txt")};
+  $("savebundle").onclick=function(){saveBundle($("savebundle"))};
+  $("shareai").onclick=function(){
+    var pkg=packageFiles();
+    try{
+      var shareFiles=pkg.files.map(function(f){return new File([f.blob],f.name,{type:f.type})});
+      if(navigator.share&&navigator.canShare&&navigator.canShare({files:shareFiles})){
+        navigator.share({title:"면접 피드백 자료",text:feedbackPrompt(),files:shareFiles}).then(function(){$("bundle-status").textContent="공유 메뉴에서 사용할 AI 앱을 선택하세요."}).catch(function(e){if(e&&e.name==="AbortError")$("bundle-status").textContent="공유를 취소했어요.";else{$("bundle-status").textContent="직접 공유할 수 없어 ZIP 파일을 저장합니다.";saveBundle($("savebundle"))}});
+      }else{$("bundle-status").textContent="이 브라우저는 파일 직접 공유를 지원하지 않아 ZIP 파일로 저장합니다.";saveBundle($("savebundle"))}
+    }catch(e){$("bundle-status").textContent="파일 직접 공유를 사용할 수 없어 ZIP 파일을 저장합니다.";saveBundle($("savebundle"))}
+  };
 }
 $("again").onclick=function(){revoke();fromRec=false;show("home")};
 
