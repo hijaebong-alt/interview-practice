@@ -11,355 +11,368 @@
 :root[data-theme="dark"]{--bg:#0e1626;--card:#17233a;--ink:#eaf0fa;--mute:#9db0cc;--line:#2a3a57;--acc:#5b9bff;--acc2:#1b2d4d;--ok:#4fd1a1;--warn:#f3b562;color-scheme:dark}
 *,*::before,*::after{box-sizing:inherit}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;line-height:1.55;-webkit-text-size-adjust:100%}
-body{min-height:100%}
-button{font:inherit;cursor:pointer;border:0;border-radius:14px}
-button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.screen{display:none;max-width:560px;margin:0 auto;padding:20px 18px 40px}
+button,select,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#nav{display:flex;max-width:560px;margin:0 auto;padding:6px 18px 0;gap:6px}
+#nav.off{display:none}
+#nav button{flex:1;background:transparent;color:var(--mute);padding:10px;font-weight:700;border-radius:0;border-bottom:3px solid transparent}
+#nav button.on{color:var(--acc);border-bottom-color:var(--acc)}
+.screen{display:none;max-width:560px;margin:0 auto;padding:14px 18px 40px}
 .screen.on{display:block}
 h1{font-size:28px;line-height:1.25;margin:8px 0 6px;font-weight:900;letter-spacing:-.02em}
-h2{font-size:19px;margin:0 0 8px}
+h2{font-size:18px;margin:0 0 8px}
+h3{font-size:16px;margin:0 0 4px}
 p{margin:0 0 10px}
 .mute{color:var(--mute);font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
-.major{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
-.major button{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:18px 10px;font-weight:700;font-size:17px}
-.major button[aria-pressed=true]{border-color:var(--acc);background:var(--acc2)}
-.major small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:14px 8px;font-weight:700}
+.opt[aria-pressed=true]{border-color:var(--acc);background:var(--acc2)}
+.opt small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .opt{padding:10px 14px}
+select,input[type=text]{width:100%;padding:13px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px}
+#other{margin-top:8px;display:none}
 .big{width:100%;background:var(--acc);color:#fff;font-weight:700;font-size:18px;padding:16px}
 .big[disabled]{opacity:.45}
-.ghost{background:transparent;color:var(--acc);border:2px solid var(--acc);padding:12px 16px;font-weight:700}
-ol.plan{margin:0;padding-left:20px;font-size:15px}
-ol.plan li{padding:2px 0}
+.ghost{display:inline-block;background:transparent;color:var(--acc);border:2px solid var(--acc);padding:9px 14px;font-weight:700;font-size:14px;text-decoration:none;border-radius:12px}
+.danger{color:var(--rec);border-color:var(--rec)}
 .err{color:var(--rec);font-size:14px;min-height:20px;margin-top:8px}
-/* 면접관 화면 */
 #iv{padding:0;max-width:none;min-height:100vh;background:#14233b;color:#fff}
 #iv.on{display:flex;flex-direction:column;align-items:center;justify-content:space-between}
 .room{width:100%;max-width:560px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px 8px}
 .prog{font-size:14px;opacity:.8;margin-bottom:4px}
-.qtitle{font-weight:900;font-size:22px;margin-bottom:12px}
-svg.av{width:min(78vw,320px);height:auto}
-.mouth{transform-origin:160px 168px;transition:transform .08s}
+.qtitle{font-weight:900;font-size:22px;margin-bottom:12px;text-align:center}
+svg.av{width:min(70vw,300px);height:auto}
+.mouth{transform-origin:160px 190px}
 .talk .mouth{animation:talk .32s infinite alternate}
 @keyframes talk{from{transform:scaleY(.4)}to{transform:scaleY(1.7)}}
 @media (prefers-reduced-motion:reduce){.talk .mouth{animation:none}}
 .cap{background:rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;font-size:17px;line-height:1.6;margin:14px 0 0;width:100%}
 .wait{font-size:14px;opacity:.75;padding:0 18px 28px}
-/* 내 화면 */
 #cam{position:fixed;inset:0;background:#000;padding:0;max-width:none;z-index:5}
 #cam.on{display:block}
 #me{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-.guide{position:absolute;left:50%;top:44%;width:62%;max-width:300px;aspect-ratio:3/4;transform:translate(-50%,-50%);border:2px dashed rgba(255,255,255,.35);border-radius:50% 50% 14px 14px/42% 42% 14px 14px;pointer-events:none}
+.guide{position:absolute;left:50%;top:42%;width:62%;max-width:300px;aspect-ratio:3/4;transform:translate(-50%,-50%);border:2px dashed rgba(255,255,255,.35);border-radius:50% 50% 14px 14px/42% 42% 14px 14px;pointer-events:none}
 .top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 24px;display:flex;justify-content:space-between;align-items:center;color:#fff;background:linear-gradient(#000a,#0000);font-weight:700}
 .rec{display:flex;align-items:center;gap:8px}
 .rec i{width:12px;height:12px;border-radius:50%;background:var(--rec);animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.25}}
 .time{font-variant-numeric:tabular-nums;font-size:22px}
-.bot{position:absolute;left:0;right:0;bottom:0;padding:30px 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:linear-gradient(#0000,#000c);color:#fff}
-.bot .q{font-size:15px;opacity:.9;margin-bottom:10px}
+.bot{position:absolute;left:0;right:0;bottom:0;padding:30px 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:linear-gradient(#0000,#000d);color:#fff}
+.bot .q{font-size:14px;opacity:.9;margin-bottom:8px;max-height:4.8em;overflow:auto}
+#live{font-size:15px;min-height:1.6em;color:#9fe3c7;margin-bottom:10px}
 .bot button{width:100%;background:#fff;color:#14233b;font-weight:900;font-size:18px;padding:15px}
 #toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translateX(-50%);background:#b45309;color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;display:none;white-space:nowrap}
-/* 결과 */
 .score{display:flex;align-items:center;gap:16px}
 .ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:900;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--line) 0);position:relative;flex:none}
 .ring span{position:absolute;inset:8px;border-radius:50%;background:var(--card);display:grid;place-items:center}
-.qc h3{margin:0 0 4px;font-size:17px}
+.tabs{display:flex;gap:6px;margin:12px 0}
+.tabs button{flex:1;padding:10px 4px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:700;font-size:14.5px}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.panel{display:none}.panel.on{display:block}
 .qc .sc{float:right;font-weight:900;color:var(--acc)}
-.qc video{width:100%;max-height:300px;border-radius:12px;background:#000;margin:8px 0}
+.qc video{width:100%;max-height:340px;border-radius:12px;background:#000;margin:8px 0}
 .fb{list-style:none;margin:6px 0;padding:0;font-size:14.5px}
 .fb li{padding:3px 0 3px 22px;position:relative}
 .fb li::before{content:"";position:absolute;left:4px;top:11px;width:9px;height:9px;border-radius:50%;background:var(--ok)}
 .fb li.w::before{background:var(--warn)}
-.fb li.w{color:var(--ink)}
+.ans{background:var(--acc2);border-radius:10px;padding:10px 12px;white-space:pre-wrap;word-break:keep-all;font-size:15.5px}
+.ans.none{color:var(--mute)}
 details{font-size:14px;color:var(--mute)}
 details p{color:var(--ink);background:var(--acc2);padding:10px;border-radius:10px}
-.chk{font-size:14.5px;padding-left:18px;margin:0}
-.stats{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0;font-size:13px;color:var(--mute)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0;font-size:13px;color:var(--mute)}
 .stats b{color:var(--ink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chk{font-size:14.5px;padding-left:18px;margin:0}
+.rl{width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:14px;margin:8px 0;display:block}
+.rl b{font-size:16px}.rl span{float:right;color:var(--acc);font-weight:900}
+.rl small{display:block;color:var(--mute)}
 </style>
 </head>
 <body>
+<header id="nav"><button id="tHome" class="on">면접 연습</button><button id="tRec">내 기록</button></header>
 
-<!-- 시작 -->
 <main id="home" class="screen on">
   <h1>AI 면접 연습</h1>
-  <p class="mute">면접관이 질문하면 카메라를 보며 답하세요. 8개 질문, 약 10분 동안 연습하고 답변마다 피드백을 받습니다.</p>
-  <h2>전공계열 선택</h2>
-  <div class="major" role="group" aria-label="전공계열">
-    <button id="mE" aria-pressed="false">전기전자<small>회로·배선·설비</small></button>
-    <button id="mM" aria-pressed="false">기계금속<small>가공·용접·도면</small></button>
+  <p class="mute">전공, 기업, 면접 유형을 고르면 질문 5~7개가 무작위로 나옵니다. 답변은 녹화되고 글로도 정리됩니다.</p>
+  <div class="card"><h2>1. 전공계열</h2>
+    <div class="row" role="group" aria-label="전공계열">
+      <button class="opt" id="mE" aria-pressed="false">전기전자<small>회로·배선·설비</small></button>
+      <button class="opt" id="mM" aria-pressed="false">기계금속<small>가공·용접·도면</small></button>
+    </div></div>
+  <div class="card"><h2>2. 지원 기업</h2>
+    <select id="co" aria-label="지원 기업"></select>
+    <input type="text" id="other" placeholder="기업 이름을 입력하세요" maxlength="20" aria-label="기업 이름">
   </div>
-  <div class="card">
-    <h2>면접 순서</h2>
-    <ol class="plan" id="plan"></ol>
+  <div class="card"><h2>3. 면접 유형</h2>
+    <div class="chips" id="types" role="group" aria-label="면접 유형"></div>
+    <p class="mute" id="tdesc" style="margin:10px 0 0"></p>
   </div>
-  <div class="card mute">
-    <p><b style="color:var(--ink)">연습 전 확인</b></p>
-    <p>조용한 곳에서 휴대폰을 세워 두고, 얼굴과 상반신이 보이게 앉으세요. 카메라와 마이크 사용을 허용해야 합니다. 영상은 이 기기 안에서만 처리되고 서버로 전송되지 않습니다.</p>
-  </div>
+  <p class="mute">기업별 면접 유형과 질문은 연습용 예시입니다. 실제 전형은 해당 기업의 채용공고에서 확인하세요.</p>
+  <p class="mute">조용한 곳에서 휴대폰을 세워 두고 얼굴과 상반신이 보이게 앉으세요. 영상은 이 휴대폰 안에서만 처리·보관되고 서버로 전송되지 않습니다.</p>
   <button id="go" class="big" disabled>연습하기</button>
   <div id="err" class="err" role="alert"></div>
 </main>
 
-<!-- 면접관 -->
 <section id="iv" class="screen" aria-live="polite">
   <div class="room">
     <div class="prog" id="prog"></div>
     <div class="qtitle" id="qtitle"></div>
     <svg class="av" id="av" viewBox="0 0 320 360" role="img" aria-label="면접관">
-      <rect x="0" y="0" width="320" height="360" rx="24" fill="#1d3354"/>
+      <rect width="320" height="360" rx="24" fill="#1d3354"/>
       <path d="M40 360c0-70 50-105 120-105s120 35 120 105z" fill="#27344a"/>
-      <path d="M128 258l32 52 32-52z" fill="#f4f6fa"/>
-      <path d="M154 276l6 34 6-34z" fill="#b3262e"/>
+      <path d="M128 258l32 52 32-52z" fill="#f4f6fa"/><path d="M154 276l6 34 6-34z" fill="#b3262e"/>
       <rect x="140" y="214" width="40" height="46" rx="10" fill="#e8b999"/>
       <ellipse cx="160" cy="150" rx="62" ry="74" fill="#f2c9a8"/>
       <path d="M96 140c-4-62 40-88 74-82 44 6 60 42 54 82-10-28-28-42-62-42s-52 14-66 42z" fill="#2a2420"/>
-      <ellipse cx="136" cy="146" rx="6" ry="7" fill="#2a2420"/>
-      <ellipse cx="184" cy="146" rx="6" ry="7" fill="#2a2420"/>
+      <ellipse cx="136" cy="146" rx="6" ry="7" fill="#2a2420"/><ellipse cx="184" cy="146" rx="6" ry="7" fill="#2a2420"/>
       <path d="M124 130q12-8 24-2M172 128q12-6 24 2" stroke="#2a2420" stroke-width="4" fill="none" stroke-linecap="round"/>
       <path d="M160 152v22" stroke="#d9a784" stroke-width="3" stroke-linecap="round"/>
       <ellipse class="mouth" cx="160" cy="190" rx="16" ry="6" fill="#8a3b34"/>
     </svg>
     <div class="cap" id="cap"></div>
   </div>
-  <div class="wait" id="wait">면접관이 질문하고 있습니다. 질문이 끝나면 카메라 화면으로 바뀝니다.</div>
+  <div class="wait">면접관이 질문하고 있습니다. 질문이 끝나면 카메라 화면으로 바뀝니다.</div>
 </section>
 
-<!-- 내 화면 -->
 <section id="cam" class="screen" aria-label="답변 녹화 화면">
   <video id="me" autoplay muted playsinline></video>
   <div class="guide"></div>
   <div id="toast">얼굴이 화면 가운데 오도록 맞춰 주세요</div>
   <div class="top"><div class="rec"><i></i>녹화 중</div><div class="time" id="time">1:00</div></div>
-  <div class="bot"><div class="q" id="camq"></div><button id="done">답변 완료</button></div>
+  <div class="bot"><div class="q" id="camq"></div><div id="live" aria-live="off"></div><button id="done">답변 완료</button></div>
 </section>
 
-<!-- 결과 -->
 <main id="res" class="screen">
-  <h1>면접 피드백</h1>
-  <div class="card score">
-    <div class="ring" id="ring"><span id="ringn">0</span></div>
-    <div><h2 id="grade"></h2><p class="mute" id="gsum"></p></div>
-  </div>
-  <div class="card">
-    <h2>영상 다시보기 점검표</h2>
-    <p class="mute">표정과 자세는 앱이 판단하기 어려워요. 각 답변 영상을 보며 직접 확인하세요.</p>
-    <ul class="chk">
-      <li>인사할 때 밝은 표정으로 시작했나요?</li>
-      <li>시선이 카메라(면접관)를 향했나요?</li>
-      <li>어깨와 허리를 펴고 앉았나요?</li>
-      <li>손이나 머리를 자주 만지지 않았나요?</li>
-      <li>끝맺음을 ‘~입니다’로 또렷하게 했나요?</li>
-    </ul>
-  </div>
-  <div id="list"></div>
-  <button id="again" class="big">다시 연습하기</button>
-  <p class="mute" style="margin-top:12px">음성 인식과 소리 크기, 말하는 속도, 얼굴 위치를 기준으로 한 간이 분석입니다. 실제 면접 평가와 다를 수 있습니다.</p>
+  <div class="btns" id="backrow" style="display:none"><button class="ghost" id="back">← 기록 목록</button></div>
+  <h1 id="rtitle">면접 결과</h1>
+  <p class="mute" id="rsub"></p>
+  <div id="sess"></div>
+  <button id="again" class="big" style="margin-top:14px">다시 연습하기</button>
+</main>
+
+<main id="rec" class="screen">
+  <h1>내 기록</h1>
+  <p class="mute">이 휴대폰 브라우저에 저장된 연습 기록입니다. 브라우저 데이터를 지우면 함께 삭제되니, 남기고 싶은 영상은 ‘영상 저장’으로 휴대폰에 내려받으세요.</p>
+  <div id="rlist"></div>
 </main>
 
 <script>
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
-
-/* ---------- 질문 ---------- */
-var TOPICS=[
- {t:"1분 자기소개",lim:60,sample:"이름, 학교와 학과, 가장 자신 있는 실습 한 가지, 자격증을 넣어 1분 안에 말해 보세요.",ex:false},
- {t:"지원동기",lim:65,sample:"이 분야를 선택한 계기 → 이 회사를 고른 이유 → 내가 보탤 수 있는 점 순서로 말해 보세요.",ex:true},
- {t:"입사 후 포부",lim:65,sample:"1년 차, 3년 차, 5년 차로 나눠 구체적인 목표와 배우고 싶은 것을 말해 보세요.",ex:false},
- {t:"장점",lim:65,sample:"장점 한 가지 → 그것이 드러난 경험 → 일에서 어떻게 도움이 되는지 순서로 말해 보세요.",ex:true},
- {t:"단점",lim:65,sample:"단점은 솔직하게, 고치려고 한 노력과 달라진 점을 함께 말해 보세요.",ex:true},
- {t:"문제해결 능력",lim:65,sample:"상황 → 원인 찾기 → 해결 행동 → 결과 순서로 실제 경험을 말해 보세요.",ex:true},
- {t:"갈등 해결 능력",lim:65,sample:"의견 차이가 났던 상황, 내가 한 행동, 관계와 결과가 어떻게 되었는지 말해 보세요.",ex:true},
- {t:"돋보이고 싶은 능력",lim:60,sample:"다른 지원자와 다른 나만의 강점 한 가지와 근거(경험, 자격증, 수상)를 말해 보세요.",ex:true}
+var KL={"인성":"인성면접","상황":"상황면접","직무":"직무(전공)면접"};
+var KD={"인성":"성격·가치관·경험을 묻는 질문","상황":"업무 중 상황을 주고 어떻게 행동할지 묻는 질문","직무":"전공 지식과 실습 경험을 묻는 질문"};
+var GUIDE={"인성":"경험 → 내가 한 행동 → 결과 → 배운 점 순서로 말하면 좋아요.","상황":"먼저 할 행동 → 그다음 행동 → 그렇게 하는 이유(안전·규정·팀) 순서로 말해 보세요.","직무":"핵심 개념 설명 → 실습·자격증 경험 → 안전·품질과 연결 순서로 말해 보세요.","자기소개":"이름·학교·전공 → 가장 자신 있는 실습·자격증 → 지원 분야와 각오 순서로 1분 안에 말해 보세요."};
+var CO=[
+ {n:"코레일(한국철도공사)",s:"코레일",t:["인성","상황","직무"],p:"철도는 국민의 안전과 직결된 일입니다. 안전을 위해 규정을 지키는 자세가 왜 중요하다고 생각하는지 말씀해 주세요.",s2:"야간이나 교대 근무가 있는 직무입니다. 생활 리듬이 흐트러질 때 어떻게 관리하며 근무하겠습니까?",j:"철도 차량과 설비는 작은 이상도 큰 사고로 이어질 수 있습니다. 점검할 때 가장 중요하게 생각하는 원칙은 무엇인가요?"},
+ {n:"한국수력원자력",s:"한수원",t:["인성","직무"],p:"원자력 발전소에서 가장 중요한 가치는 안전입니다. 안전문화란 무엇이라고 생각하는지 말씀해 주세요.",j:"발전소 설비를 점검하는 직무에서 절차서를 지키는 것이 왜 중요한지 말씀해 주세요."},
+ {n:"한국전력공사",s:"한전",t:["인성","상황","직무"],p:"전기는 국민 생활의 기반입니다. 공기업 직원으로서 공공성이 왜 중요한지 말씀해 주세요.",s2:"정전 신고를 받고 현장에 갔는데 고객이 화가 나 있다면 어떻게 응대하겠습니까?",j:"전력 설비 작업에서 감전 사고를 예방하기 위한 기본 수칙을 말씀해 주세요."},
+ {n:"한국가스공사",s:"가스공사",t:["인성","상황","직무"],p:"가스 안전을 책임지는 직무에 지원했습니다. 책임감을 보여준 경험을 말씀해 주세요.",s2:"가스 냄새가 난다는 신고를 받았다면 가장 먼저 무엇을 하겠습니까?",j:"가스 설비 점검에서 누출을 막기 위해 어떤 점을 확인해야 하는지 아는 대로 말씀해 주세요."},
+ {n:"현대자동차",s:"현대자동차",t:["인성","상황","직무"],p:"자동차 생산 현장은 팀워크가 중요합니다. 팀에서 맡은 역할과 기여한 경험을 말씀해 주세요.",s2:"생산 라인에서 불량품을 발견했는데 출하 시간이 임박했다면 어떻게 하겠습니까?",j:"품질을 높이기 위해 생산 현장에서 지켜야 할 기본 원칙은 무엇이라고 생각하나요?"},
+ {n:"포스코",s:"포스코",t:["인성","상황","직무"],p:"제철소는 고온·중장비 환경에서 일합니다. 힘든 환경에서도 꾸준히 해낸 경험을 말씀해 주세요.",s2:"작업 중 안전수칙을 지키지 않는 선배를 보았다면 어떻게 하겠습니까?",j:"제철 설비의 고장을 예방하기 위한 일상 점검에서 무엇을 확인해야 하나요?"},
+ {n:"기타 (직접 입력)",s:"",t:["인성","상황","직무"]}
 ];
-var QTEXT={
+var INTRO=["1분 자기소개","{co} 면접에 오신 것을 환영합니다. 먼저 1분 동안 자기소개를 해 주세요. 이름과 학교, 전공, 자격증이나 실습 경험을 꼭 넣어 주세요."];
+var PERSON=[
+ ["지원동기","{co}에 지원하게 된 동기는 무엇인가요? 이 분야를 선택한 이유와 함께 구체적으로 말씀해 주세요.",1],
+ ["입사 후 포부","입사 후 어떤 업무를 맡고 싶은지, 3년 뒤 어떤 모습으로 성장하고 싶은지 포부를 말씀해 주세요.",0],
+ ["장점","본인의 장점을 한 가지 말씀해 주시고, 그 장점이 드러난 실습이나 학교생활 경험을 이야기해 주세요.",1],
+ ["단점","본인의 단점은 무엇이고, 그것을 고치기 위해 어떤 노력을 하고 있는지 말씀해 주세요.",1],
+ ["문제해결 능력","실습이나 학교생활에서 예상하지 못한 문제가 생겼을 때, 원인을 어떻게 찾고 해결했는지 경험을 말씀해 주세요.",1],
+ ["갈등 해결 능력","조별 실습이나 현장에서 동료와 의견이 달라 갈등이 생겼다면 어떻게 해결하겠습니까? 실제 경험이 있다면 함께 말씀해 주세요.",1],
+ ["협업 경험","친구나 동료와 협력해서 목표를 이룬 경험과, 그 안에서 내가 맡은 역할을 말씀해 주세요.",1],
+ ["극복 경험","학교생활에서 가장 힘들었던 순간과 그것을 극복한 과정을 말씀해 주세요.",1],
+ ["열정 경험","가장 열정을 쏟아 끝까지 해낸 경험을 말씀해 주세요.",1],
+ ["돋보이고 싶은 능력","다른 지원자와 비교해 자신이 돋보일 수 있는 능력이나, 꼭 하고 싶은 말을 자유롭게 말씀해 주세요.",0]
+];
+var SITU=[
+ ["규정 충돌","선배가 규정과 다르게 작업하자고 지시합니다. 어떻게 하시겠습니까?"],
+ ["동료의 실수","동료가 작업 중 중요한 실수를 했는데 본인만 알고 있다면 어떻게 하시겠습니까?"],
+ ["민원 응대","고객이 서비스에 크게 항의하며 소리를 지른다면 어떻게 응대하시겠습니까?"],
+ ["업무 우선순위","마감이 임박했는데 갑자기 다른 급한 업무가 들어왔습니다. 어떻게 우선순위를 정하시겠습니까?"],
+ ["업무 분담","팀 업무가 불공평하게 나뉘어 불만이 쌓인 동료가 있다면 어떻게 하시겠습니까?"],
+ ["선배와의 갈등","선배와 작업 방식이 달라 갈등이 생겼다면 어떻게 하시겠습니까?"],
+ ["안전 위반","안전수칙을 어기는 작업을 발견했는데 모두 바쁜 상황입니다. 어떻게 하시겠습니까?"]
+];
+var JOB={
  e:[
-  "첫 번째 질문입니다. 1분 동안 자기소개를 해 주세요. 이름과 학교, 전공, 그리고 자격증이나 실습 경험을 꼭 넣어 주세요.",
-  "우리 회사에 지원하게 된 동기는 무엇인가요? 전기전자 분야를 선택한 이유와 함께 구체적으로 말씀해 주세요.",
-  "입사 후 어떤 업무를 맡고 싶은지, 그리고 3년 뒤에는 어떤 모습으로 성장하고 싶은지 포부를 말씀해 주세요.",
-  "본인의 장점을 한 가지 말씀해 주시고, 그 장점이 드러난 실습이나 학교생활 경험을 이야기해 주세요.",
-  "본인의 단점은 무엇이고, 그것을 고치기 위해 어떤 노력을 하고 있는지 말씀해 주세요.",
-  "회로 제작이나 전기 배선 실습 중에 예상하지 못한 문제가 생겼을 때, 원인을 어떻게 찾고 해결했는지 경험을 말씀해 주세요.",
-  "조별 실습이나 현장에서 동료와 의견이 달라 갈등이 생겼다면 어떻게 해결하겠습니까? 실제 경험이 있다면 함께 말씀해 주세요.",
-  "마지막 질문입니다. 다른 지원자와 비교해 자신이 돋보일 수 있는 능력이나, 꼭 하고 싶은 말을 자유롭게 말씀해 주세요."],
+ ["옴의 법칙","옴의 법칙을 설명하고, 실습이나 일상에서 어떻게 활용되는지 말씀해 주세요.",["전압","전류","저항","비례","회로"]],
+ ["접지","전기설비에서 접지를 하는 이유를 설명해 주세요.",["감전","누전","안전","대지","전위"]],
+ ["누전차단기","누전차단기의 역할과 동작 원리를 아는 대로 말씀해 주세요.",["누전","감전","차단","전류","화재"]],
+ ["3상 교류","단상 교류와 3상 교류의 차이, 3상이 산업 현장에서 많이 쓰이는 이유를 말씀해 주세요.",["3상","단상","전동기","전력","효율"]],
+ ["시퀀스 제어","릴레이나 PLC를 이용한 시퀀스 제어 실습 경험과 배운 점을 말씀해 주세요.",["릴레이","PLC","래더","접점","배선","타이머"]],
+ ["전기 안전수칙","전기 작업을 할 때 반드시 지켜야 할 안전수칙을 말씀해 주세요.",["정전","검전","접지","절연","보호구","안전"]],
+ ["전기 자격증","취득했거나 준비 중인 전기 관련 자격증과, 공부하며 가장 어려웠던 점을 말씀해 주세요.",["기능사","기사","자격증","필기","실기"]],
+ ["회로 문제 해결","회로를 제작하다가 동작하지 않았던 경험과 원인을 찾은 방법을 말씀해 주세요.",["멀티미터","측정","납땜","배선","원인","확인"]]
+ ],
  m:[
-  "첫 번째 질문입니다. 1분 동안 자기소개를 해 주세요. 이름과 학교, 전공, 그리고 자격증이나 실습 경험을 꼭 넣어 주세요.",
-  "우리 회사에 지원하게 된 동기는 무엇인가요? 기계금속 분야를 선택한 이유와 함께 구체적으로 말씀해 주세요.",
-  "입사 후 어떤 업무를 맡고 싶은지, 그리고 3년 뒤에는 어떤 모습으로 성장하고 싶은지 포부를 말씀해 주세요.",
-  "본인의 장점을 한 가지 말씀해 주시고, 그 장점이 드러난 실습이나 학교생활 경험을 이야기해 주세요.",
-  "본인의 단점은 무엇이고, 그것을 고치기 위해 어떤 노력을 하고 있는지 말씀해 주세요.",
-  "선반, 용접, 가공 실습 중에 치수 불량이나 도면 해석 오류 같은 문제가 생겼을 때, 원인을 어떻게 찾고 해결했는지 경험을 말씀해 주세요.",
-  "조별 실습이나 현장에서 동료와 의견이 달라 갈등이 생겼다면 어떻게 해결하겠습니까? 실제 경험이 있다면 함께 말씀해 주세요.",
-  "마지막 질문입니다. 다른 지원자와 비교해 자신이 돋보일 수 있는 능력이나, 꼭 하고 싶은 말을 자유롭게 말씀해 주세요."]
+ ["도면 해독","기계 도면을 볼 때 가장 먼저 확인하는 것과 공차의 의미를 말씀해 주세요.",["치수","공차","투상","표제란","표면"]],
+ ["선반 가공","선반으로 부품을 가공하는 순서와 주의할 점을 말씀해 주세요.",["척","바이트","회전수","이송","절삭","안전"]],
+ ["측정기 사용","버니어 캘리퍼스나 마이크로미터를 사용한 경험과 정확하게 측정하는 방법을 말씀해 주세요.",["캘리퍼스","마이크로미터","영점","눈금","오차"]],
+ ["용접 안전","용접 작업에서 위험 요소와 안전수칙을 말씀해 주세요.",["보호구","차광","환기","화재","아크","화상"]],
+ ["재료와 열처리","금속 재료를 열처리하는 이유와 알고 있는 종류를 말씀해 주세요.",["담금질","뜨임","풀림","불림","경도","강도"]],
+ ["CNC 가공","CNC나 밀링 가공 실습 경험과 프로그램을 작성할 때 확인한 점을 말씀해 주세요.",["CNC","좌표","공구","원점","가공"]],
+ ["치수 불량 원인","가공 후 치수가 맞지 않았던 경험과 원인을 찾은 방법을 말씀해 주세요.",["측정","원인","공구","마모","치수"]],
+ ["작업 환경","현장에서 정리정돈과 5S가 왜 중요한지 말씀해 주세요.",["정리","정돈","청소","안전","효율","품질"]]
+ ]
 };
-$("plan").innerHTML=TOPICS.map(function(x){return "<li>"+x.t+"</li>"}).join("");
+var GKW=["안전","점검","확인","절차","규정","원칙"];
 
-/* ---------- 상태 ---------- */
-var major=null,idx=0,stream=null,results=[],cur=null;
-var synth=window.speechSynthesis;
-var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+/* ---------- 유틸 ---------- */
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmt(ts){var d=new Date(ts);return d.getFullYear()+"."+(d.getMonth()+1)+"."+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
 
+/* ---------- 저장소 (IndexedDB) ---------- */
+function idb(){return new Promise(function(res,rej){var r=indexedDB.open("interviewDB",1);r.onupgradeneeded=function(){r.result.createObjectStore("s",{keyPath:"id"})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function tx(mode,fn){return idb().then(function(db){return new Promise(function(res,rej){var t=db.transaction("s",mode),rq=fn(t.objectStore("s"));t.oncomplete=function(){res(rq&&rq.result)};t.onerror=function(){rej(t.error)};t.onabort=function(){rej(t.error)}})})}
+var DB={put:function(s){return tx("readwrite",function(st){return st.put(s)})},all:function(){return tx("readonly",function(st){return st.getAll()})},del:function(id){return tx("readwrite",function(st){return st.delete(id)})}};
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+
+/* ---------- 화면 ---------- */
+var fromRec=false;
 function show(id){
-  ["home","iv","cam","res"].forEach(function(s){$(s).classList.toggle("on",s===id)});
+  ["home","iv","cam","res","rec"].forEach(function(s){$(s).classList.toggle("on",s===id)});
+  $("nav").classList.toggle("off",id==="iv"||id==="cam");
+  var r=id==="rec"||(id==="res"&&fromRec);
+  $("tRec").classList.toggle("on",r);$("tHome").classList.toggle("on",!r);
   window.scrollTo(0,0);
 }
-function pick(m){
-  major=m;
-  $("mE").setAttribute("aria-pressed",m==="e");
-  $("mM").setAttribute("aria-pressed",m==="m");
-  $("go").disabled=false;
-}
-$("mE").onclick=function(){pick("e")};
-$("mM").onclick=function(){pick("m")};
+$("tHome").onclick=function(){if(!stream||!cur)show("home")};
+$("tRec").onclick=function(){openRecords()};
 
-/* ---------- 시작 ---------- */
+/* ---------- 선택 ---------- */
+var sel={major:null,co:0,type:"인성"};
+$("co").innerHTML=CO.map(function(c,i){return "<option value='"+i+"'>"+c.n+"</option>"}).join("");
+function chk(){$("go").disabled=!sel.major}
+function pick(m){sel.major=m;$("mE").setAttribute("aria-pressed",m==="e");$("mM").setAttribute("aria-pressed",m==="m");chk()}
+$("mE").onclick=function(){pick("e")};$("mM").onclick=function(){pick("m")};
+function renderTypes(){
+  var co=CO[sel.co];if(co.t.indexOf(sel.type)<0)sel.type=co.t[0];
+  $("types").innerHTML=co.t.map(function(k){return "<button class='opt' data-k='"+k+"' aria-pressed='"+(k===sel.type)+"'>"+KL[k]+"</button>"}).join("");
+  Array.prototype.forEach.call($("types").children,function(b){b.onclick=function(){sel.type=b.getAttribute("data-k");renderTypes()}});
+  $("tdesc").textContent=KD[sel.type]+" · 질문 5~7개가 무작위로 나옵니다.";
+}
+$("co").onchange=function(){sel.co=+$("co").value;$("other").style.display=sel.co===CO.length-1?"block":"none";renderTypes()};
+renderTypes();
+
+function coName(){return sel.co===CO.length-1?($("other").value.trim()||"우리 회사"):CO[sel.co].s}
+function build(){
+  var co=CO[sel.co],cn=coName(),kind=sel.type,n=5+Math.floor(Math.random()*3),out=[];
+  function mk(t,q,o){return {t:t,q:q.replace(/\{co\}/g,cn),ex:!!o.ex,kw:o.kw||null,kind:kind,lim:o.lim||65,intro:!!o.intro}}
+  if(kind==="인성")out.push(mk(INTRO[0],INTRO[1],{lim:60,intro:true}));
+  var body=[],ex=co[kind==="인성"?"p":kind==="상황"?"s2":"j"];
+  if(ex)body.push(mk("기업 맞춤 질문",ex,{ex:kind==="인성",kw:kind==="직무"?GKW:null}));
+  var pool=shuffle((kind==="인성"?PERSON:kind==="상황"?SITU:JOB[sel.major]).slice());
+  pool.forEach(function(p){
+    if(out.length+body.length>=n)return;
+    body.push(kind==="인성"?mk(p[0],p[1],{ex:p[2]}):kind==="상황"?mk(p[0],p[1],{lim:60}):mk(p[0],p[1],{kw:p[2]}));
+  });
+  return out.concat(shuffle(body));
+}
+
+/* ---------- 진행 ---------- */
+var synth=window.speechSynthesis,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+var stream=null,qs=[],idx=0,items=[],cur=null,voiceKo=null;
 $("go").onclick=async function(){
   $("err").textContent="";
-  try{ if(synth){synth.cancel();synth.speak(new SpeechSynthesisUtterance(""));} }catch(e){}
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    $("err").textContent="이 브라우저는 카메라를 지원하지 않습니다. 휴대폰의 크롬 또는 사파리로 열어 주세요.";return;}
+  try{if(synth){synth.cancel();synth.speak(new SpeechSynthesisUtterance(""))}}catch(e){}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("err").textContent="이 브라우저는 카메라를 지원하지 않습니다. 휴대폰의 크롬 또는 사파리로 열어 주세요.";return}
   try{
-    if(stream) stream.getTracks().forEach(function(t){t.stop()});
+    if(stream)stream.getTracks().forEach(function(t){t.stop()});
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:true,noiseSuppression:true}});
-  }catch(e){
-    $("err").textContent="카메라와 마이크 권한이 필요합니다. 브라우저 설정에서 허용한 뒤 다시 눌러 주세요.";return;}
-  $("me").srcObject=stream;
-  results.forEach(function(r){if(r.url)URL.revokeObjectURL(r.url)});
-  results=[];idx=0;ask();
+  }catch(e){$("err").textContent="카메라와 마이크 권한이 필요합니다. 브라우저 설정에서 허용한 뒤 다시 눌러 주세요.";return}
+  $("me").srcObject=stream;qs=build();idx=0;items=[];cur=null;ask();
 };
-
-/* ---------- 질문(음성) ---------- */
 function ask(){
-  var T=TOPICS[idx],text=QTEXT[major][idx];
-  $("prog").textContent="질문 "+(idx+1)+" / "+TOPICS.length;
-  $("qtitle").textContent=T.t;
-  $("cap").textContent=text;
-  show("iv");
-  speak(text,function(){startAnswer()});
+  var T=qs[idx];
+  $("prog").textContent="질문 "+(idx+1)+" / "+qs.length;
+  $("qtitle").textContent=T.t;$("cap").textContent=T.q;
+  show("iv");speak(T.q,startAnswer);
 }
-var voiceKo=null;
 function speak(text,cb){
   var fin=false,fb;
   function end(){if(fin)return;fin=true;clearTimeout(fb);$("av").classList.remove("talk");setTimeout(cb,350)}
   $("av").classList.add("talk");
   fb=setTimeout(end,Math.max(5000,text.length*330+2500));
-  if(!synth){return}
+  if(!synth)return;
   try{
-    synth.cancel();
-    var u=new SpeechSynthesisUtterance(text);
-    u.lang="ko-KR";u.rate=.95;u.pitch=.9;
-    if(!voiceKo){voiceKo=(synth.getVoices()||[]).filter(function(v){return /^ko/i.test(v.lang)})[0]||null}
-    if(voiceKo)u.voice=voiceKo;
-    u.onend=end;u.onerror=end;
-    synth.speak(u);
+    synth.cancel();var u=new SpeechSynthesisUtterance(text);u.lang="ko-KR";u.rate=.95;u.pitch=.9;
+    if(!voiceKo)voiceKo=(synth.getVoices()||[]).filter(function(v){return /^ko/i.test(v.lang)})[0]||null;
+    if(voiceKo)u.voice=voiceKo;u.onend=end;u.onerror=end;synth.speak(u);
   }catch(e){}
 }
-if(synth){synth.onvoiceschanged=function(){voiceKo=null}}
+if(synth)synth.onvoiceschanged=function(){voiceKo=null};
 
-/* ---------- 답변 녹화 + 분석 ---------- */
 function startAnswer(){
-  var T=TOPICS[idx];
-  show("cam");
-  $("camq").textContent=T.t+" · "+QTEXT[major][idx].split(/[.?]\s/)[0].replace(/^첫 번째 질문입니다\.\s*/,"");
-  var c={t0:Date.now(),chunks:[],text:"",interim:"",rms:[],faceTot:0,faceOk:0,lim:T.lim,timers:[]};
-  cur=c;
-  var mime="";
-  ["video/webm;codecs=vp8,opus","video/webm","video/mp4"].some(function(m){
-    if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)){mime=m;return true}return false});
-  try{c.rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){c.rec=null}
-  if(c.rec){c.rec.ondataavailable=function(e){if(e.data&&e.data.size)c.chunks.push(e.data)};c.rec.onstop=function(){finish(c,mime)};c.rec.start(1000)}
-  /* 음성 인식 */
+  var T=qs[idx];show("cam");
+  $("camq").textContent=T.t+" · "+T.q;$("live").textContent="";
+  var c={t0:Date.now(),chunks:[],text:"",interim:"",rms:[],faceTot:0,faceOk:0,lim:T.lim,timers:[],mime:""};cur=c;
+  ["video/webm;codecs=vp8,opus","video/webm","video/mp4"].some(function(m){if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)){c.mime=m;return true}return false});
+  try{c.rec=new MediaRecorder(stream,c.mime?{mimeType:c.mime}:undefined)}catch(e){c.rec=null}
+  if(c.rec){c.rec.ondataavailable=function(e){if(e.data&&e.data.size)c.chunks.push(e.data)};c.rec.onstop=function(){finish(c)};c.rec.start(1000)}
   if(SR){
     try{
       c.sr=new SR();c.sr.lang="ko-KR";c.sr.continuous=true;c.sr.interimResults=true;
-      c.sr.onresult=function(ev){
-        var f="",i="";
-        for(var k=ev.resultIndex;k<ev.results.length;k++){
-          if(ev.results[k].isFinal)f+=ev.results[k][0].transcript+" ";else i+=ev.results[k][0].transcript}
-        c.text+=f;c.interim=i;};
+      c.sr.onresult=function(ev){var f="",i="";for(var k=ev.resultIndex;k<ev.results.length;k++){if(ev.results[k].isFinal)f+=ev.results[k][0].transcript+" ";else i+=ev.results[k][0].transcript}c.text+=f;c.interim=i;$("live").textContent=(c.text+c.interim).slice(-70)};
       c.sr.onend=function(){if(c.running){try{c.sr.start()}catch(e){}}};
       c.running=true;c.sr.start();
     }catch(e){c.sr=null}
   }
-  /* 소리 크기 */
   try{
-    var AC=window.AudioContext||window.webkitAudioContext;
-    c.ac=new AC();var src=c.ac.createMediaStreamSource(stream);
-    c.an=c.ac.createAnalyser();c.an.fftSize=1024;src.connect(c.an);
+    var AC=window.AudioContext||window.webkitAudioContext;c.ac=new AC();
+    var src=c.ac.createMediaStreamSource(stream);c.an=c.ac.createAnalyser();c.an.fftSize=1024;src.connect(c.an);
     var buf=new Float32Array(c.an.fftSize);
-    c.timers.push(setInterval(function(){
-      c.an.getFloatTimeDomainData(buf);var s=0;
-      for(var j=0;j<buf.length;j++)s+=buf[j]*buf[j];
-      c.rms.push(Math.sqrt(s/buf.length));},100));
+    c.timers.push(setInterval(function(){c.an.getFloatTimeDomainData(buf);var s=0;for(var j=0;j<buf.length;j++)s+=buf[j]*buf[j];c.rms.push(Math.sqrt(s/buf.length))},100));
   }catch(e){}
-  /* 얼굴 위치 (지원 기기만) */
   if("FaceDetector" in window){
     try{
       var fd=new FaceDetector({fastMode:true,maxDetectedFaces:1});
-      c.timers.push(setInterval(function(){
-        fd.detect($("me")).then(function(fs){
-          c.faceTot++;
-          var ok=false;
-          if(fs.length){var b=fs[0].boundingBox,v=$("me"),cx=(b.x+b.width/2)/v.videoWidth,cy=(b.y+b.height/2)/v.videoHeight;
-            ok=cx>.25&&cx<.75&&cy>.15&&cy<.6;}
-          if(ok)c.faceOk++;
-          $("toast").style.display=ok?"none":"block";
-        }).catch(function(){});},800));
+      c.timers.push(setInterval(function(){fd.detect($("me")).then(function(fs){
+        c.faceTot++;var ok=false;
+        if(fs.length){var b=fs[0].boundingBox,v=$("me"),cx=(b.x+b.width/2)/v.videoWidth,cy=(b.y+b.height/2)/v.videoHeight;ok=cx>.25&&cx<.75&&cy>.15&&cy<.6}
+        if(ok)c.faceOk++;$("toast").style.display=ok?"none":"block";
+      }).catch(function(){})},800));
     }catch(e){}
   }
-  /* 타이머 */
-  function tick(){
-    var left=Math.max(0,c.lim-Math.floor((Date.now()-c.t0)/1000));
-    $("time").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
-    if(left<=0)stopAnswer();
-  }
+  function tick(){var left=Math.max(0,c.lim-Math.floor((Date.now()-c.t0)/1000));$("time").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");if(left<=0)stopAnswer()}
   tick();c.timers.push(setInterval(tick,250));
 }
 $("done").onclick=function(){stopAnswer()};
 function stopAnswer(){
-  var c=cur;if(!c||c.stopped)return;c.stopped=true;
-  c.dur=(Date.now()-c.t0)/1000;
-  c.timers.forEach(clearInterval);
-  c.running=false;try{c.sr&&c.sr.stop()}catch(e){}
-  try{c.ac&&c.ac.close()}catch(e){}
+  var c=cur;if(!c||c.stopped)return;c.stopped=true;c.dur=(Date.now()-c.t0)/1000;
+  c.timers.forEach(clearInterval);c.running=false;
+  try{c.sr&&c.sr.stop()}catch(e){}try{c.ac&&c.ac.close()}catch(e){}
   $("toast").style.display="none";
-  if(c.rec&&c.rec.state!=="inactive"){try{c.rec.stop()}catch(e){finish(c,"")}}else finish(c,"");
+  if(c.rec&&c.rec.state!=="inactive"){try{c.rec.stop()}catch(e){finish(c)}}else finish(c);
 }
-function finish(c,mime){
-  var url=null;
-  if(c.chunks.length){url=URL.createObjectURL(new Blob(c.chunks,{type:mime||"video/webm"}))}
-  results.push(analyze(c,url,idx));
-  idx++;
-  if(idx<TOPICS.length){ask()}else{report()}
+function finish(c){
+  if(c.done)return;c.done=true;
+  items.push(analyze(c,qs[idx]));idx++;
+  if(idx<qs.length)ask();else report();
 }
 
 /* ---------- 분석 ---------- */
-function analyze(c,url,i){
-  var T=TOPICS[i],fb=[],score=100;
+function analyze(c,T){
+  var fb=[],score=100;
   function good(m){fb.push({w:false,m:m})}
   function bad(m,p){fb.push({w:true,m:m});score-=p}
-  var dur=Math.round(c.dur),text=(c.text+" "+c.interim).trim();
-  var chars=text.replace(/\s/g,"").length;
-  var cpm=dur>0?Math.round(chars/dur*60):0;
-  var rmsAvg=0,silent=0,rmsN=c.rms.length;
-  if(rmsN){
-    var sum=0;c.rms.forEach(function(r){sum+=r;if(r<.012)silent++});
-    rmsAvg=sum/rmsN;
-  }
-  var silentR=rmsN?silent/rmsN:0;
-  var target=Math.round(c.lim*.6);
+  var dur=Math.round(c.dur),text=(c.text+" "+c.interim).trim(),chars=text.replace(/\s/g,"").length,cpm=dur>0?Math.round(chars/dur*60):0;
+  var rmsAvg=0,silent=0,n=c.rms.length;
+  if(n){var sum=0;c.rms.forEach(function(r){sum+=r;if(r<.012)silent++});rmsAvg=sum/n}
+  var silentR=n?silent/n:0,target=Math.round(c.lim*.6);
   if(dur<20)bad("답변이 "+dur+"초로 너무 짧아요. "+target+"초 이상을 목표로 사례를 더해 보세요.",25);
-  else if(dur<target)bad("답변이 "+dur+"초예요. 구체적인 경험을 한두 문장 더하면 좋아요.",10);
+  else if(dur<target)bad("답변이 "+dur+"초예요. 구체적인 내용을 한두 문장 더하면 좋아요.",10);
   else good("답변 길이 "+dur+"초로 알맞아요.");
-  if(rmsN){
-    if(rmsAvg<.015)bad("목소리가 작아요. 배에 힘을 주고 한 단계 크게 말해 보세요.",10);
-    else good("목소리 크기가 충분해요.");
-    if(silentR>.5)bad("말이 멈춘 시간이 길어요(약 "+Math.round(silentR*100)+"%). 말할 내용을 3단계로 미리 정리해 두세요.",12);
-    else if(silentR<=.5)good("말이 자연스럽게 이어졌어요.");
+  if(n){
+    if(rmsAvg<.015)bad("목소리가 작아요. 배에 힘을 주고 한 단계 크게 말해 보세요.",10);else good("목소리 크기가 충분해요.");
+    if(silentR>.5)bad("말이 멈춘 시간이 길어요(약 "+Math.round(silentR*100)+"%). 말할 내용을 3단계로 미리 정리해 두세요.",12);else good("말이 자연스럽게 이어졌어요.");
   }
-  var recOk=!!SR&&chars>=8;
+  var recOk=!!SR&&chars>=8,fillers=0;
   if(SR&&chars<8&&dur>10)bad("음성이 잘 인식되지 않았어요. 또박또박 말하고 마이크를 가리지 마세요.",8);
-  var fillers=0;
   if(recOk){
     text.split(/\s+/).forEach(function(w){if(/^(음+|어+|그+|아+|저기|약간|뭐|뭐랄까|이제)[,.]?$/.test(w))fillers++});
     if(fillers>=5)bad("‘음, 어, 그’ 같은 군말이 "+fillers+"번 있었어요. 말하기 전에 숨을 한 번 쉬어 보세요.",15);
@@ -368,44 +381,97 @@ function analyze(c,url,i){
     if(cpm>430)bad("말이 빨라요. 문장 끝에서 잠깐 쉬며 천천히 말해 보세요.",8);
     else if(cpm<170&&dur>15)bad("말이 느린 편이에요. 조금 더 힘 있게 이어 말해 보세요.",6);
     else good("말하는 속도가 알맞아요.");
-    if(T.ex&&!/예를 들어|경험|실습|때문에|할 때|했습니다|프로젝트|자격증|대회|수업/.test(text))
-      bad("구체적인 경험 사례가 잘 들리지 않았어요. 실습·수업 장면을 하나 넣어 보세요.",8);
-    else if(T.ex)good("경험을 근거로 말했어요.");
-    if(i===0&&!/이름|입니다|이라고|학교|학과|전공/.test(text))bad("자기소개에 이름·학교·전공이 들어갔는지 확인해 보세요.",6);
-    if(!/(니다|니까|세요|요)[.\s]*$/.test(text.trim())&&chars>20)bad("마무리를 ‘~입니다’처럼 또렷하게 끝맺어 보세요.",4);
+    if(T.ex){if(/예를 들어|경험|실습|할 때|했습니다|프로젝트|자격증|대회|수업/.test(text))good("경험을 근거로 말했어요.");else bad("구체적인 경험 사례가 잘 들리지 않았어요. 실습·수업 장면을 하나 넣어 보세요.",8)}
+    if(T.kind==="상황"){if(/먼저|우선|그다음|다음으로|보고|상의|확인/.test(text))good("행동 순서를 나눠 말했어요.");else bad("‘먼저 ~하고, 그다음 ~하겠다’는 행동 순서로 말해 보세요.",8)}
+    if(T.kw){var h=T.kw.filter(function(k){return text.indexOf(k)>=0});if(h.length>=2)good("핵심 용어를 사용했어요: "+h.join(", "));else bad("전공 핵심 용어가 부족해요. "+T.kw.slice(0,4).join(", ")+" 같은 말을 넣어 설명해 보세요.",10)}
+    if(T.intro&&!/이름|입니다|이라고|학교|학과|전공/.test(text))bad("자기소개에 이름·학교·전공이 들어갔는지 확인해 보세요.",6);
+    if(chars>20&&!/(니다|니까|세요|요)[.\s]*$/.test(text))bad("마무리를 ‘~입니다’처럼 또렷하게 끝맺어 보세요.",4);
   }
   var face=null;
-  if(c.faceTot>3){
-    face=c.faceOk/c.faceTot;
-    if(face<.7)bad("얼굴이 화면 가운데에서 자주 벗어났어요("+Math.round(face*100)+"%만 위치 유지). 휴대폰 높이를 눈높이에 맞춰 보세요.",10);
-    else good("얼굴이 화면 안에 안정적으로 있었어요.");
-  }
+  if(c.faceTot>3){face=c.faceOk/c.faceTot;if(face<.7)bad("얼굴이 화면 가운데에서 자주 벗어났어요("+Math.round(face*100)+"%만 위치 유지). 휴대폰 높이를 눈높이에 맞춰 보세요.",10);else good("얼굴이 화면 안에 안정적으로 있었어요.")}
   score=Math.max(30,Math.min(100,score));
-  return {title:T.t,q:QTEXT[major][i],url:url,dur:dur,text:text,cpm:cpm,fill:fillers,face:face,fb:fb,score:score,recOk:recOk};
+  var blob=c.chunks.length?new Blob(c.chunks,{type:c.mime||"video/webm"}):null;
+  return {t:T.t,q:T.q,kind:T.kind,intro:T.intro,blob:blob,dur:dur,text:text,cpm:cpm,fill:fillers,face:face,fb:fb,score:score,recOk:recOk};
 }
 
-/* ---------- 결과 ---------- */
+/* ---------- 결과 / 기록 보기 ---------- */
+var urls=[];
+function revoke(){urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[]}
 function report(){
   if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
-  var avg=Math.round(results.reduce(function(a,r){return a+r.score},0)/results.length);
-  $("ring").style.setProperty("--p",avg);$("ringn").textContent=avg;
-  var g=avg>=85?"면접 준비가 잘 되어 있어요":avg>=70?"좋아요, 조금만 다듬어 봐요":"연습하면 훨씬 좋아져요";
-  $("grade").textContent=g;
-  var low=results.slice().sort(function(a,b){return a.score-b.score})[0];
-  $("gsum").textContent="총 "+Math.round(results.reduce(function(a,r){return a+r.dur},0)/60*10)/10+"분 답변. 가장 보완할 질문은 ‘"+low.title+"’예요.";
-  $("list").innerHTML=results.map(function(r,i){
-    var h="<div class='card qc'><h3><span class='sc'>"+r.score+"점</span>"+(i+1)+". "+r.title+"</h3>";
-    h+="<div class='stats'><span>답변 <b>"+r.dur+"초</b></span>"+(r.recOk?"<span>속도 <b>"+r.cpm+"자/분</b></span><span>군말 <b>"+r.fill+"회</b></span>":"")+(r.face!==null?"<span>얼굴 위치 <b>"+Math.round(r.face*100)+"%</b></span>":"")+"</div>";
-    if(r.url)h+="<video controls playsinline src='"+r.url+"'></video>";
-    h+="<ul class='fb'>"+r.fb.map(function(f){return "<li"+(f.w?" class='w'":"")+">"+esc(f.m)+"</li>"}).join("")+"</ul>";
-    h+="<details><summary>답변 가이드 보기</summary><p>"+esc(TOPICS[i].sample)+"</p></details>";
-    if(r.text)h+="<details><summary>인식된 내 답변</summary><p>"+esc(r.text)+"</p></details>";
-    return h+"</div>";
-  }).join("");
-  show("res");
+  cur=null;
+  var s={id:Date.now(),ts:Date.now(),major:sel.major,co:coName(),kind:sel.type,items:items};
+  fromRec=false;$("backrow").style.display="none";
+  $("rtitle").textContent="면접 결과";$("again").textContent="다시 연습하기";
+  $("rsub").textContent="저장 중...";
+  view(s);show("res");
+  DB.put(s).then(function(){$("rsub").textContent="내 기록에 저장되었습니다. ‘내 기록’ 탭에서 다시 볼 수 있어요."}).catch(function(){$("rsub").textContent="이 브라우저에서는 기록 저장이 되지 않았어요. 필요한 영상은 지금 ‘영상 저장’으로 내려받으세요."});
 }
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-$("again").onclick=function(){show("home")};
+function view(s){
+  revoke();
+  var avg=Math.round(s.items.reduce(function(a,r){return a+r.score},0)/s.items.length);
+  var total=Math.round(s.items.reduce(function(a,r){return a+r.dur},0)/6)/10;
+  var low=s.items.slice().sort(function(a,b){return a.score-b.score})[0];
+  var g=avg>=85?"면접 준비가 잘 되어 있어요":avg>=70?"좋아요, 조금만 다듬어 봐요":"연습하면 훨씬 좋아져요";
+  var h="<div class='card'><div class='score'><div class='ring' style='--p:"+avg+"'><span>"+avg+"</span></div><div><h2>"+g+"</h2><p class='mute'>"+esc(s.co)+" · "+KL[s.kind]+" · "+(s.major==="e"?"전기전자":"기계금속")+"<br>"+fmt(s.ts)+" · 총 "+total+"분<br>보완할 질문: "+esc(low.t)+"</p></div></div></div>";
+  h+="<div class='tabs' role='tablist'><button class='on' data-p='0'>피드백</button><button data-p='1'>답변 텍스트</button><button data-p='2'>녹화 영상</button></div>";
+  /* 피드백 */
+  h+="<div class='panel on'>";
+  s.items.forEach(function(r,i){
+    h+="<div class='card qc'><h3><span class='sc'>"+r.score+"점</span>"+(i+1)+". "+esc(r.t)+"</h3><p class='mute'>"+esc(r.q)+"</p>";
+    h+="<div class='stats'><span>답변 <b>"+r.dur+"초</b></span>"+(r.recOk?"<span>속도 <b>"+r.cpm+"자/분</b></span><span>군말 <b>"+r.fill+"회</b></span>":"")+(r.face!==null?"<span>얼굴 위치 <b>"+Math.round(r.face*100)+"%</b></span>":"")+"</div>";
+    h+="<ul class='fb'>"+r.fb.map(function(f){return "<li"+(f.w?" class='w'":"")+">"+esc(f.m)+"</li>"}).join("")+"</ul>";
+    h+="<details><summary>답변 가이드</summary><p>"+esc(GUIDE[r.intro?"자기소개":r.kind])+"</p></details></div>";
+  });
+  h+="<div class='card'><h2>영상 다시보기 점검표</h2><ul class='chk'><li>인사할 때 밝은 표정으로 시작했나요?</li><li>시선이 카메라(면접관)를 향했나요?</li><li>어깨와 허리를 펴고 앉았나요?</li><li>손이나 머리를 자주 만지지 않았나요?</li></ul><p class='mute' style='margin-top:8px'>표정과 자세는 앱이 판단하기 어려워 직접 확인해야 해요. 점수는 음성·화면 기준의 간이 분석입니다.</p></div></div>";
+  /* 텍스트 */
+  h+="<div class='panel'><div class='btns'><button class='ghost' id='cp'>전체 복사</button><button class='ghost' id='sv'>텍스트 파일 저장</button></div>";
+  s.items.forEach(function(r,i){
+    h+="<div class='card'><h3>Q"+(i+1)+". "+esc(r.t)+"</h3><p class='mute'>"+esc(r.q)+"</p><div class='ans"+(r.text?"":" none")+"'>"+(r.text?esc(r.text):"인식된 답변이 없습니다. 이 브라우저에서 음성 인식이 지원되지 않거나 목소리가 인식되지 않았어요.")+"</div></div>";
+  });
+  h+="</div>";
+  /* 영상 */
+  h+="<div class='panel'>";
+  s.items.forEach(function(r,i){
+    h+="<div class='card qc'><h3>"+(i+1)+". "+esc(r.t)+" <span class='mute'>("+r.dur+"초)</span></h3>";
+    if(r.blob){var u=URL.createObjectURL(r.blob);urls.push(u);var ext=/mp4/.test(r.blob.type)?"mp4":"webm";
+      h+="<video controls playsinline preload='metadata' src='"+u+"'></video><div class='btns'><a class='ghost' href='"+u+"' download='면접_"+(i+1)+"_"+esc(r.t)+"."+ext+"'>영상 저장</a></div>"}
+    else h+="<p class='mute'>이 답변은 녹화되지 않았어요.</p>";
+    h+="</div>";
+  });
+  h+="</div>";
+  $("sess").innerHTML=h;
+  var tabs=$("sess").querySelectorAll(".tabs button"),panels=$("sess").querySelectorAll(".panel");
+  Array.prototype.forEach.call(tabs,function(b,i){b.onclick=function(){Array.prototype.forEach.call(tabs,function(x,j){x.classList.toggle("on",j===i);panels[j].classList.toggle("on",j===i)})}});
+  function all(){return s.items.map(function(r,i){return "Q"+(i+1)+". "+r.t+"\n"+r.q+"\n\n답변: "+(r.text||"(인식된 답변 없음)")}).join("\n\n------\n\n")}
+  $("cp").onclick=function(){try{navigator.clipboard.writeText(all()).then(function(){$("cp").textContent="복사되었어요"})}catch(e){$("cp").textContent="복사할 수 없어요"}};
+  $("sv").onclick=function(){var u=URL.createObjectURL(new Blob([all()],{type:"text/plain;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download="면접답변_"+fmt(s.ts).replace(/[ :]/g,"_")+".txt";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000)};
+}
+$("again").onclick=function(){revoke();fromRec=false;show("home")};
+
+/* ---------- 내 기록 ---------- */
+var recs=[];
+function openRecords(){
+  revoke();fromRec=true;show("rec");
+  $("rlist").innerHTML="<p class='mute'>불러오는 중...</p>";
+  DB.all().then(function(list){
+    recs=(list||[]).sort(function(a,b){return b.ts-a.ts});
+    if(!recs.length){$("rlist").innerHTML="<div class='card mute'>아직 저장된 기록이 없어요. 면접 연습을 끝내면 이곳에 영상과 답변이 저장됩니다.</div>";return}
+    $("rlist").innerHTML=recs.map(function(s,i){
+      var avg=Math.round(s.items.reduce(function(a,r){return a+r.score},0)/s.items.length);
+      return "<button class='rl' data-i='"+i+"'><span>"+avg+"점</span><b>"+esc(s.co)+" · "+KL[s.kind]+"</b><small>"+fmt(s.ts)+" · 질문 "+s.items.length+"개 · "+(s.major==="e"?"전기전자":"기계금속")+"</small></button>";
+    }).join("");
+    Array.prototype.forEach.call($("rlist").querySelectorAll(".rl"),function(b){b.onclick=function(){openSession(recs[+b.getAttribute("data-i")])}});
+  }).catch(function(){$("rlist").innerHTML="<div class='card mute'>이 브라우저에서는 저장된 기록을 불러올 수 없어요.</div>"});
+}
+function openSession(s){
+  fromRec=true;$("backrow").style.display="flex";$("rtitle").textContent="저장된 기록";$("rsub").textContent="";
+  view(s);
+  var d=document.createElement("button");d.className="ghost danger";d.textContent="이 기록 삭제";d.style.marginTop="12px";
+  d.onclick=function(){if(confirm("이 기록과 녹화 영상을 삭제할까요?"))DB.del(s.id).then(function(){openRecords()})};
+  $("sess").appendChild(d);$("again").textContent="새 연습 시작하기";show("res");
+}
+$("back").onclick=function(){openRecords()};
 window.addEventListener("pagehide",function(){if(stream)stream.getTracks().forEach(function(t){t.stop()})});
 })();
 </script>
