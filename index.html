@@ -53,6 +53,8 @@ img.av{width:min(70vw,300px);aspect-ratio:1;object-fit:cover;border-radius:24px;
 #cam{position:fixed;inset:0;background:#000;padding:0;max-width:none;z-index:5}
 #cam.on{display:block}
 #cam.face-only .guide,#cam.face-only #toast,#cam.face-only .top,#cam.face-only .bot{display:none!important}
+.face-hint{display:none;position:absolute;z-index:7;top:calc(env(safe-area-inset-top,0px) + 18px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:12px 18px;border-radius:999px;background:rgba(20,35,59,.82);color:#fff;text-align:center;font-size:15px;font-weight:700;line-height:1.4;box-shadow:0 4px 18px #0004;pointer-events:none;backdrop-filter:blur(6px)}
+#cam.face-only .face-hint{display:block}
 #me{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .guide{position:absolute;left:50%;top:42%;width:62%;max-width:300px;aspect-ratio:3/4;transform:translate(-50%,-50%);border:2px dashed rgba(255,255,255,.35);border-radius:50% 50% 14px 14px/42% 42% 14px 14px;pointer-events:none}
 .top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 24px;display:flex;justify-content:space-between;align-items:center;color:#fff;background:linear-gradient(#000a,#0000);font-weight:700}
@@ -128,6 +130,7 @@ details p{color:var(--ink);background:var(--acc2);padding:10px;border-radius:10p
 
 <section id="cam" class="screen" aria-label="답변 녹화 화면">
   <video id="me" autoplay muted playsinline></video>
+  <div class="face-hint">화면을 두 번 탭하면 다음 질문으로 넘어갑니다</div>
   <div class="guide"></div>
   <div id="toast">얼굴이 화면 가운데 오도록 맞춰 주세요</div>
   <div class="top"><div class="rec"><i></i>녹화 중</div><div class="time" id="time">1:00</div></div>
