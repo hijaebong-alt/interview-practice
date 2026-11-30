@@ -258,6 +258,13 @@ function ask(){
   $("qtitle").textContent=T.t;$("cap").textContent=T.q;
   show("iv");speak(T.q,startAnswer);
 }
+function chooseKoreanVoice(){
+  if(!synth)return null;
+  var voices=synth.getVoices()||[],ko=voices.filter(function(v){return /^ko(?:[-_]|$)/i.test(v.lang)});
+  var male=ko.filter(function(v){return /(^|[^a-z])(male|man)([^a-z]|$)|남성|남자|injoon|hyunsu|jinho|minho|chul.?soo|cheolsu|인준|현수|진호|민호|철수|민수/i.test(v.name)});
+  voiceIsMale=male.length>0;
+  return male[0]||ko[0]||null;
+}
 function speak(text,cb){
   var fin=false,fb;
   function end(){if(fin)return;fin=true;clearTimeout(fb);$("av").classList.remove("talk");setTimeout(cb,350)}
@@ -265,12 +272,15 @@ function speak(text,cb){
   fb=setTimeout(end,Math.max(5000,text.length*330+2500));
   if(!synth)return;
   try{
-    synth.cancel();var u=new SpeechSynthesisUtterance(text);u.lang="ko-KR";u.rate=.95;u.pitch=.9;
-    if(!voiceKo)voiceKo=(synth.getVoices()||[]).filter(function(v){return /^ko/i.test(v.lang)})[0]||null;
-    if(voiceKo)u.voice=voiceKo;u.onend=end;u.onerror=end;synth.speak(u);
+    synth.cancel();var u=new SpeechSynthesisUtterance(text);u.lang="ko-KR";u.rate=.94;
+    if(!voiceKo)voiceKo=chooseKoreanVoice();
+    if(voiceKo)u.voice=voiceKo;
+    u.pitch=voiceIsMale?1:.78;
+    u.onend=end;u.onerror=end;synth.speak(u);
   }catch(e){}
 }
-if(synth)synth.onvoiceschanged=function(){voiceKo=null};
+var voiceIsMale=false;
+if(synth)synth.onvoiceschanged=function(){voiceKo=chooseKoreanVoice()};
 
 function recognitionErrorMessage(code){
   if(code==="not-allowed"||code==="service-not-allowed")return "브라우저의 마이크 음성 인식 권한이 거부되어 이 답변은 글 분석이 제한됐어요.";
