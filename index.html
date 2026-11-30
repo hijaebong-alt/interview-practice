@@ -96,7 +96,7 @@ details p{color:var(--ink);background:var(--acc2);padding:10px;border-radius:10p
 
 <main id="home" class="screen on">
   <h1>AI 면접 연습</h1>
-  <p class="mute">전공, 기업, 면접 유형을 고르면 질문 5~7개가 무작위로 나옵니다. 답변은 녹화되고 글로도 정리됩니다.</p>
+  <p class="mute">전공, 기업, 면접 유형을 고르면 질문 5~7개가 무작위로 나옵니다. 답변은 녹화되고 글로도 정리됩니다. 질문 1~2개는 답변을 듣고 꼬리 질문이 이어지며, 전체 약 10분 걸립니다.</p>
   <div class="card"><h2>1. 전공계열</h2>
     <div class="row" role="group" aria-label="전공계열">
       <button class="opt" id="mE" aria-pressed="false">전기전자<small>회로·배선·설비</small></button>
@@ -165,7 +165,7 @@ details p{color:var(--ink);background:var(--acc2);padding:10px;border-radius:10p
 var $=function(id){return document.getElementById(id)};
 var KL={"인성":"인성면접","상황":"상황면접","직무":"직무(전공)면접"};
 var KD={"인성":"성격·가치관·경험을 묻는 질문","상황":"업무 중 상황을 주고 어떻게 행동할지 묻는 질문","직무":"전공 지식과 실습 경험을 묻는 질문"};
-var GUIDE={"인성":"경험 → 내가 한 행동 → 결과 → 배운 점 순서로 말하면 좋아요.","상황":"먼저 할 행동 → 그다음 행동 → 그렇게 하는 이유(안전·규정·팀) 순서로 말해 보세요.","직무":"핵심 개념 설명 → 실습·자격증 경험 → 안전·품질과 연결 순서로 말해 보세요.","자기소개":"이름·학교·전공 → 가장 자신 있는 실습·자격증 → 지원 분야와 각오 순서로 1분 안에 말해 보세요."};
+var GUIDE={"꼬리":"방금 답변에서 더 구체적인 사례 하나를 근거로 간단명료하게 말해 보세요.","인성":"경험 → 내가 한 행동 → 결과 → 배운 점 순서로 말하면 좋아요.","상황":"먼저 할 행동 → 그다음 행동 → 그렇게 하는 이유(안전·규정·팀) 순서로 말해 보세요.","직무":"핵심 개념 설명 → 실습·자격증 경험 → 안전·품질과 연결 순서로 말해 보세요.","자기소개":"이름·학교·전공 → 가장 자신 있는 실습·자격증 → 지원 분야와 각오 순서로 1분 안에 말해 보세요."};
 var INTRO=["1분 자기소개","{co} 면접에 오신 것을 환영합니다. 먼저 1분 동안 자기소개를 해 주세요. 이름과 학교, 전공, 자격증이나 실습 경험을 꼭 넣어 주세요."];
 var GKW=["안전","점검","확인","절차","규정","원칙"];
 
@@ -205,7 +205,7 @@ function renderTypes(){
   var co=CO[sel.co];if(!co)return;if(co.t.indexOf(sel.type)<0)sel.type=co.t[0];
   $("types").innerHTML=co.t.map(function(k){return "<button class='opt' data-k='"+k+"' aria-pressed='"+(k===sel.type)+"'>"+KL[k]+"</button>"}).join("");
   Array.prototype.forEach.call($("types").children,function(b){b.onclick=function(){sel.type=b.getAttribute("data-k");renderTypes()}});
-  $("tdesc").textContent=KD[sel.type]+" · 질문 5~7개가 무작위로 나옵니다.";
+  $("tdesc").textContent=KD[sel.type]+" · 질문 5~7개 랜덤, 꼬리 질문 1~2개, 약 10분";
 }
 $("co").onchange=function(){sel.co=+$("co").value;$("other").style.display=isOther()?"block":"none";renderTypes()};
 getTxt("data/companies.txt").then(function(t){
@@ -215,9 +215,22 @@ getTxt("data/companies.txt").then(function(t){
   sel.co=0;$("other").style.display=isOther()?"block":"none";renderTypes();chk();
 });
 function coName(){return isOther()?($("other").value.trim()||"우리 회사"):CO[sel.co].s}
+var FU=[],usedFU={},sessStart=0;
+function parseFU(t){return lines(t).filter(function(f){return f[0]&&f[1]}).map(function(f){return {k:f[0].split(",").map(function(x){return x.trim()}).filter(Boolean),q:f[1],kind:f[2]||""}})}
+function pickFollow(text,T){
+  var chars=text.replace(/\s/g,"").length,pool=[];
+  var ok=FU.filter(function(r){return (!r.kind||r.kind===T.kind)&&!usedFU[r.q]});
+  if(SR&&chars>=8&&chars<40)pool=ok.filter(function(r){return r.k[0]==="@짧음"});
+  if(!pool.length){var best=0;ok.forEach(function(r){if(r.k[0].charAt(0)==="@")return;var h=r.k.filter(function(k){return text.indexOf(k)>=0}).length;if(h>best){best=h;pool=[r]}else if(h&&h===best)pool.push(r)})}
+  if(!pool.length)pool=ok.filter(function(r){return r.k[0]==="@기본"});
+  if(!pool.length)return null;
+  var r=pool[Math.floor(Math.random()*pool.length)];usedFU[r.q]=1;
+  return {t:"꼬리 질문 · "+T.t,q:r.q.replace(/\{co\}/g,coName()),ex:false,kw:null,kind:T.kind,lim:35,intro:false,follow:true,fu:false};
+}
 async function build(){
   var co=CO[sel.co],cn=coName(),kind=sel.type,n=5+Math.floor(Math.random()*3),out=[];
-  var key={"인성":"personality","상황":"situation","직무":"job"}[kind],lim=kind==="상황"?60:65;
+  var key={"인성":"personality","상황":"situation","직무":"job"}[kind],lim=75;
+  FU=parseFU(await getTxt("data/followup.txt"));usedFU={};
   var files=kind==="직무"?[key,key+"-"+sel.major]:[key];
   var texts=await Promise.all([getTxt("data/common/"+(kind==="직무"?"job-"+sel.major:key)+".txt")].concat(isOther()?[]:files.map(function(f){return getTxt("data/"+co.id+"/"+f+".txt")})));
   function mk(x){return {t:x.t,q:x.q.replace(/\{co\}/g,cn),ex:kind==="인성"&&/경험|사례/.test(x.q),kw:kind==="직무"?(x.kw.length?x.kw:GKW):null,kind:kind,lim:lim,intro:false}}
@@ -225,7 +238,10 @@ async function build(){
   if(kind==="인성")out.push({t:INTRO[0],q:INTRO[1].replace(/\{co\}/g,cn),ex:false,kw:null,kind:kind,lim:60,intro:true});
   var body=comp.slice(0,Math.ceil(n/2));
   common.concat(comp.slice(Math.ceil(n/2))).forEach(function(x){if(out.length+body.length<n)body.push(x)});
-  return out.concat(shuffle(body));
+  var res=out.concat(shuffle(body)),cand=[];
+  res.forEach(function(x,i){if(!x.intro)cand.push(i)});
+  shuffle(cand).slice(0,1+Math.floor(Math.random()*2)).forEach(function(i){res[i].fu=true});
+  return res;
 }
 
 /* ---------- 진행 ---------- */
@@ -239,13 +255,14 @@ $("go").onclick=async function(){
     if(stream)stream.getTracks().forEach(function(t){t.stop()});
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:true,noiseSuppression:true}});
   }catch(e){$("err").textContent="카메라와 마이크 권한이 필요합니다. 브라우저 설정에서 허용한 뒤 다시 눌러 주세요.";return}
-  $("me").srcObject=stream;qs=await build();
+  $("me").srcObject=stream;qs=await build();sessStart=Date.now();
   if(!qs.length){stream.getTracks().forEach(function(t){t.stop()});stream=null;$("err").textContent="질문 파일을 불러오지 못했습니다. 잠시 후 다시 시도하세요.";return}
   idx=0;items=[];cur=null;ask();
 };
 function ask(){
   var T=qs[idx];
-  $("prog").textContent="질문 "+(idx+1)+" / "+qs.length;
+  var mains=qs.filter(function(x){return !x.follow}).length,k=qs.slice(0,idx+1).filter(function(x){return !x.follow}).length;
+  $("prog").textContent=T.follow?"꼬리 질문 (질문 "+k+" 이어서)":"질문 "+k+" / "+mains;
   $("qtitle").textContent=T.t;$("cap").textContent=T.q;
   show("iv");speak(T.q,startAnswer);
 }
@@ -307,7 +324,9 @@ function stopAnswer(){
 }
 function finish(c){
   if(c.done)return;c.done=true;
-  items.push(analyze(c,qs[idx]));idx++;
+  var T=qs[idx],it=analyze(c,T);items.push(it);
+  if(T.fu&&!T.follow&&Date.now()-sessStart<9*60000){var f=pickFollow(it.text,T);if(f)qs.splice(idx+1,0,f)}
+  idx++;
   if(idx<qs.length)ask();else report();
 }
 
@@ -320,7 +339,8 @@ function analyze(c,T){
   var rmsAvg=0,silent=0,n=c.rms.length;
   if(n){var sum=0;c.rms.forEach(function(r){sum+=r;if(r<.012)silent++});rmsAvg=sum/n}
   var silentR=n?silent/n:0,target=Math.round(c.lim*.6);
-  if(dur<20)bad("답변이 "+dur+"초로 너무 짧아요. "+target+"초 이상을 목표로 사례를 더해 보세요.",25);
+  if(T.follow){if(dur<8)bad("꼬리 질문 답변이 "+dur+"초로 너무 짧아요. 한두 문장을 더해 보세요.",15);else good("꼬리 질문에 "+dur+"초 동안 답했어요.")}
+  else if(dur<20)bad("답변이 "+dur+"초로 너무 짧아요. "+target+"초 이상을 목표로 사례를 더해 보세요.",25);
   else if(dur<target)bad("답변이 "+dur+"초예요. 구체적인 내용을 한두 문장 더하면 좋아요.",10);
   else good("답변 길이 "+dur+"초로 알맞아요.");
   if(n){
@@ -347,7 +367,7 @@ function analyze(c,T){
   if(c.faceTot>3){face=c.faceOk/c.faceTot;if(face<.7)bad("얼굴이 화면 가운데에서 자주 벗어났어요("+Math.round(face*100)+"%만 위치 유지). 휴대폰 높이를 눈높이에 맞춰 보세요.",10);else good("얼굴이 화면 안에 안정적으로 있었어요.")}
   score=Math.max(30,Math.min(100,score));
   var blob=c.chunks.length?new Blob(c.chunks,{type:c.mime||"video/webm"}):null;
-  return {t:T.t,q:T.q,kind:T.kind,intro:T.intro,blob:blob,dur:dur,text:text,cpm:cpm,fill:fillers,face:face,fb:fb,score:score,recOk:recOk};
+  return {t:T.t,q:T.q,kind:T.kind,intro:T.intro,follow:!!T.follow,blob:blob,dur:dur,text:text,cpm:cpm,fill:fillers,face:face,fb:fb,score:score,recOk:recOk};
 }
 
 /* ---------- 결과 / 기록 보기 ---------- */
@@ -377,7 +397,7 @@ function view(s){
     h+="<div class='card qc'><h3><span class='sc'>"+r.score+"점</span>"+(i+1)+". "+esc(r.t)+"</h3><p class='mute'>"+esc(r.q)+"</p>";
     h+="<div class='stats'><span>답변 <b>"+r.dur+"초</b></span>"+(r.recOk?"<span>속도 <b>"+r.cpm+"자/분</b></span><span>군말 <b>"+r.fill+"회</b></span>":"")+(r.face!==null?"<span>얼굴 위치 <b>"+Math.round(r.face*100)+"%</b></span>":"")+"</div>";
     h+="<ul class='fb'>"+r.fb.map(function(f){return "<li"+(f.w?" class='w'":"")+">"+esc(f.m)+"</li>"}).join("")+"</ul>";
-    h+="<details><summary>답변 가이드</summary><p>"+esc(GUIDE[r.intro?"자기소개":r.kind])+"</p></details></div>";
+    h+="<details><summary>답변 가이드</summary><p>"+esc(GUIDE[r.intro?"자기소개":r.follow?"꼬리":r.kind])+"</p></details></div>";
   });
   h+="<div class='card'><h2>영상 다시보기 점검표</h2><ul class='chk'><li>인사할 때 밝은 표정으로 시작했나요?</li><li>시선이 카메라(면접관)를 향했나요?</li><li>어깨와 허리를 펴고 앉았나요?</li><li>손이나 머리를 자주 만지지 않았나요?</li></ul><p class='mute' style='margin-top:8px'>표정과 자세는 앱이 판단하기 어려워 직접 확인해야 해요. 점수는 음성·화면 기준의 간이 분석입니다.</p></div></div>";
   /* 텍스트 */
