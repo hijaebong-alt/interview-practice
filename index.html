@@ -336,10 +336,22 @@ function startRecognition(c){
 function startAnswer(){
   var T=qs[idx];show("cam");$("cam").classList.add("face-only");lastFaceTap=0;
   $("camq").textContent=T.t+" · "+T.q;$("live").textContent="";
-  var c={t0:Date.now(),chunks:[],text:"",interim:"",rms:[],faceTot:0,faceOk:0,lim:T.lim,timers:[],mime:""};cur=c;
+  var c={t0:Date.now(),chunks:[],audioChunks:[],audioBlob:null,audioMime:"",audioRec:null,audioDone:true,videoDone:true,text:"",interim:"",rms:[],faceTot:0,faceOk:0,lim:T.lim,timers:[],mime:""};cur=c;
   ["video/webm;codecs=vp8,opus","video/webm","video/mp4"].some(function(m){if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)){c.mime=m;return true}return false});
   try{c.rec=new MediaRecorder(stream,c.mime?{mimeType:c.mime}:undefined)}catch(e){c.rec=null}
-  if(c.rec){c.rec.ondataavailable=function(e){if(e.data&&e.data.size)c.chunks.push(e.data)};c.rec.onstop=function(){finish(c)};c.rec.start(1000)}
+  if(c.rec){c.videoDone=false;c.rec.ondataavailable=function(e){if(e.data&&e.data.size)c.chunks.push(e.data)};c.rec.onstop=function(){c.videoDone=true;finishWhenReady(c)};c.rec.onerror=function(){c.videoDone=true;finishWhenReady(c)};c.rec.start(1000)}
+  try{
+    var tracks=stream.getAudioTracks?stream.getAudioTracks():[];
+    if(tracks.length&&window.MediaRecorder){
+      var audioStream=new MediaStream(tracks),audioTypes=["audio/webm;codecs=opus","audio/mp4","audio/webm"];
+      audioTypes.some(function(m){if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)){c.audioMime=m;return true}return false});
+      c.audioRec=new MediaRecorder(audioStream,c.audioMime?{mimeType:c.audioMime}:undefined);c.audioDone=false;
+      c.audioRec.ondataavailable=function(e){if(e.data&&e.data.size)c.audioChunks.push(e.data)};
+      c.audioRec.onstop=function(){c.audioBlob=c.audioChunks.length?new Blob(c.audioChunks,{type:c.audioRec.mimeType||c.audioMime||"audio/webm"}):null;c.audioDone=true;finishWhenReady(c)};
+      c.audioRec.onerror=function(){c.audioDone=true;finishWhenReady(c)};
+      c.audioRec.start(1000);
+    }
+  }catch(e){c.audioRec=null;c.audioDone=true}
   startRecognition(c);
   try{
     var AC=window.AudioContext||window.webkitAudioContext;c.ac=new AC();
@@ -368,8 +380,11 @@ $("cam").addEventListener("pointerup",function(){
 $("done").onclick=function(){stopAnswer()};
 function completeStop(c){
   if(!c||c.finalized)return;c.finalized=true;clearTimeout(c.srTimer);clearTimeout(c.finalizeTimer);
-  if(c.rec&&c.rec.state!=="inactive"){try{c.rec.stop()}catch(e){finish(c)}}else finish(c);
+  if(c.rec){if(c.rec.state!=="inactive"){try{c.rec.stop()}catch(e){c.videoDone=true}}else c.videoDone=true}
+  if(c.audioRec){if(c.audioRec.state!=="inactive"){try{c.audioRec.stop()}catch(e){c.audioDone=true}}else c.audioDone=true}
+  finishWhenReady(c);
 }
+function finishWhenReady(c){if(c&&!c.done&&c.videoDone&&c.audioDone)finish(c);}
 function stopAnswer(){
   var c=cur;if(!c||c.stopped)return;c.stopped=true;c.stopping=true;c.dur=(Date.now()-c.t0)/1000;
   c.timers.forEach(clearInterval);c.running=false;clearTimeout(c.srTimer);
@@ -405,7 +420,8 @@ function analyze(c,T){
     if(rmsAvg<.015)bad("목소리가 작아요. 배에 힘을 주고 한 단계 크게 말해 보세요.",10);else good("목소리 크기가 충분해요.");
     if(silentR>.5)bad("말이 멈춘 시간이 길어요(약 "+Math.round(silentR*100)+"%). 말할 내용을 3단계로 미리 정리해 두세요.",12);else good("말이 자연스럽게 이어졌어요.");
   }
-  var recOk=!!SR&&chars>=8,fillers=0;
+  var noVoice=chars<8,recOk=!!SR&&chars>=8,fillers=0;
+  if(noVoice)fb.push({w:true,m:"음성 답변이 인식되지 않아 0점 처리했어요. 실제로 답했는데 인식되지 않았다면 답변 텍스트를 직접 입력하고 음성 파일을 AI 앱에 첨부해 주세요."});
   if(!c.srIssue&&!SR)c.srIssue="이 브라우저는 한국어 음성 인식을 지원하지 않아 답변 글 분석을 사용할 수 없어요.";
   if(SR&&chars<8&&dur>10)bad("음성이 잘 인식되지 않았어요. 또박또박 말하고 마이크를 가리지 마세요.",8);
   if(recOk){
@@ -424,9 +440,9 @@ function analyze(c,T){
   }
   var face=null;
   if(c.faceTot>3){face=c.faceOk/c.faceTot;if(face<.7)bad("얼굴이 화면 가운데에서 자주 벗어났어요("+Math.round(face*100)+"%만 위치 유지). 휴대폰 높이를 눈높이에 맞춰 보세요.",10);else good("얼굴이 화면 안에 안정적으로 있었어요.")}
-  score=Math.max(30,Math.min(100,score));
+  score=noVoice?0:Math.max(30,Math.min(100,score));
   var blob=c.chunks.length?new Blob(c.chunks,{type:c.mime||"video/webm"}):null;
-  return {t:T.t,q:T.q,kind:T.kind,intro:T.intro,follow:!!T.follow,blob:blob,dur:dur,text:text,cpm:cpm,fill:fillers,face:face,fb:fb,score:score,recOk:recOk,srIssue:c.srIssue||""};
+  return {t:T.t,q:T.q,kind:T.kind,intro:T.intro,follow:!!T.follow,blob:blob,audioBlob:c.audioBlob||null,dur:dur,text:text,cpm:cpm,fill:fillers,face:face,fb:fb,score:score,recOk:recOk,srIssue:c.srIssue||""};
 }
 
 /* ---------- 결과 / 기록 보기 ---------- */
@@ -449,7 +465,7 @@ function view(s){
   var low=s.items.slice().sort(function(a,b){return a.score-b.score})[0];
   var g=avg>=85?"면접 준비가 잘 되어 있어요":avg>=70?"좋아요, 조금만 다듬어 봐요":"연습하면 훨씬 좋아져요";
   var h="<div class='card'><div class='score'><div class='ring' style='--p:"+avg+"'><span>"+avg+"</span></div><div><h2>"+g+"</h2><p class='mute'>"+esc(s.co)+" · "+KL[s.kind]+" · "+(s.major==="e"?"전기전자":"기계금속")+"<br>"+fmt(s.ts)+" · 총 "+total+"분<br>보완할 질문: "+esc(low.t)+"</p></div></div></div>";
-  h+="<div class='card'><h2>휴대폰 AI에게 피드백 받기</h2><p class='mute'>1. 아래 답변 탭에서 ‘AI 피드백 요청문 복사’를 누르세요. 2. 녹화 영상 탭에서 각 답변의 ‘영상 저장’을 눌러 휴대폰에 저장하세요. 3. 원하는 AI 앱에 복사한 요청문과 영상을 첨부해 피드백을 요청하세요.</p><p class='mute'>AI 앱에 따라 영상 첨부·분석 지원 여부와 업로드 제한이 다를 수 있어요. 영상에는 얼굴과 목소리가 담기니 공유할 AI 앱을 확인한 뒤 올려 주세요.</p></div>";
+  h+="<div class='card'><h2>휴대폰 AI에게 피드백 받기</h2><p class='mute'>1. 아래 답변 탭에서 ‘AI 피드백 요청문 복사’를 누르세요. 2. 녹화 영상 탭에서 영상 또는 음성 파일을 저장하세요. 3. 원하는 AI 앱에 요청문과 파일을 첨부해 주세요. 답변 글이 비어 있으면 첨부한 음성 파일을 먼저 글로 옮긴 뒤 피드백하도록 요청문에 안내되어 있습니다.</p><p class='mute'>AI 앱에 따라 영상 첨부·분석 지원 여부와 업로드 제한이 다를 수 있어요. 영상에는 얼굴과 목소리가 담기니 공유할 AI 앱을 확인한 뒤 올려 주세요.</p></div>";
   h+="<div class='tabs' role='tablist'><button class='on' data-p='0'>피드백</button><button data-p='1'>답변 텍스트</button><button data-p='2'>녹화 영상</button></div>";
   /* 피드백 */
   h+="<div class='panel on'>";
@@ -474,6 +490,9 @@ function view(s){
     if(r.blob){var u=URL.createObjectURL(r.blob);urls.push(u);var ext=/mp4/.test(r.blob.type)?"mp4":"webm";
       h+="<video controls playsinline preload='metadata' src='"+u+"'></video><div class='btns'><a class='ghost' href='"+u+"' download='면접_"+(i+1)+"_"+esc(r.t)+"."+ext+"'>영상 저장</a></div>"}
     else h+="<p class='mute'>이 답변은 녹화되지 않았어요.</p>";
+    if(r.audioBlob){var au=URL.createObjectURL(r.audioBlob);urls.push(au);var ae=/mp4/.test(r.audioBlob.type)?"m4a":"webm";
+      h+="<div class='btns'><a class='ghost' href='"+au+"' download='답변음성_"+(i+1)+"."+ae+"'>음성만 저장</a></div><p class='mute'>음성 파일을 AI 앱에 첨부하면 답변을 직접 전사해 달라고 요청할 수 있어요.</p>"}
+    else if(r.blob)h+="<p class='mute'>이전 연습 녹화에는 별도 음성 파일이 없어요. 영상 파일을 AI 앱에 첨부해 주세요.</p>";
     h+="</div>";
   });
   h+="</div>";
@@ -487,7 +506,7 @@ function view(s){
   });
   
   function all(){
-    var prompt="특성화고 "+(s.major==="e"?"전기전자":"기계금속")+" 분야 면접 연습 영상입니다. 아래 답변 텍스트와 첨부 영상을 함께 보고 학생에게 친절하고 구체적인 피드백을 해 주세요.\n\n각 질문별로 1) 답변의 핵심과 질문 적합성 2) 구체적인 경험·행동·결과가 드러나는지 3) 말의 속도·명료성·불필요한 반복(영상에서 판단 가능한 범위) 4) 표정·시선·자세(영상에서 확인되는 사실만) 5) 잘한 점 2가지와 개선할 점 2가지 6) 학생 말투를 살린 개선 답변 예시를 제시해 주세요. 보이지 않거나 들리지 않는 내용은 추측하지 말고, 답변 글과 영상을 구분해 평가해 주세요. 학생을 낙인찍거나 외모·성격을 단정하지 말고 격려하는 표현을 써 주세요.";
+    var prompt="특성화고 "+(s.major==="e"?"전기전자":"기계금속")+" 분야 면접 연습입니다. 답변 텍스트와 첨부한 질문별 영상 또는 음성 파일을 함께 확인해 친절하고 구체적인 피드백을 해 주세요. 답변 텍스트가 비어 있으면 첨부 음성/영상에서 학생 답변을 먼저 전사한 뒤 평가해 주세요.\n\n각 질문별로 1) 답변의 핵심과 질문 적합성 2) 구체적인 경험·행동·결과가 드러나는지 3) 말의 속도·명료성·불필요한 반복(영상에서 판단 가능한 범위) 4) 표정·시선·자세(영상에서 확인되는 사실만) 5) 잘한 점 2가지와 개선할 점 2가지 6) 학생 말투를 살린 개선 답변 예시를 제시해 주세요. 보이지 않거나 들리지 않는 내용은 추측하지 말고, 답변 글과 영상을 구분해 평가해 주세요. 학생을 낙인찍거나 외모·성격을 단정하지 말고 격려하는 표현을 써 주세요.";
     var answers=s.items.map(function(r,i){return "질문 "+(i+1)+": "+r.t+"\n면접관 질문: "+r.q+"\n학생 음성인식 답변: "+(r.text||"(인식된 답변 없음)")+"\n앱의 연습 피드백: "+r.fb.map(function(f){return (f.w?"개선: ":"좋은 점: ")+f.m}).join("; ")}).join("\n\n");
     return prompt+"\n\n[질문과 답변]\n"+answers+"\n\n첨부된 영상은 질문 순서대로 확인해 주세요.";
   }
