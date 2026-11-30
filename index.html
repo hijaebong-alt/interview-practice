@@ -82,6 +82,8 @@ img.av{width:min(70vw,300px);aspect-ratio:1;object-fit:cover;border-radius:24px;
 .fb li.w::before{background:var(--warn)}
 .ans{background:var(--acc2);border-radius:10px;padding:10px 12px;white-space:pre-wrap;word-break:keep-all;font-size:15.5px}
 .ans.none{color:var(--mute)}
+.transcript{display:block;width:100%;min-height:116px;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;line-height:1.6;resize:vertical}
+.transcript::placeholder{color:var(--mute)}
 details{font-size:14px;color:var(--mute)}
 details p{color:var(--ink);background:var(--acc2);padding:10px;border-radius:10px}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0;font-size:13px;color:var(--mute)}
@@ -460,9 +462,9 @@ function view(s){
   });
   h+="<div class='card'><h2>영상 다시보기 점검표</h2><ul class='chk'><li>인사할 때 밝은 표정으로 시작했나요?</li><li>시선이 카메라(면접관)를 향했나요?</li><li>어깨와 허리를 펴고 앉았나요?</li><li>손이나 머리를 자주 만지지 않았나요?</li></ul><p class='mute' style='margin-top:8px'>표정과 자세는 앱이 판단하기 어려워 직접 확인해야 해요. 점수는 음성·화면 기준의 간이 분석입니다.</p></div></div>";
   /* 텍스트 */
-  h+="<div class='panel'><div class='btns'><button class='ghost' id='cp'>AI 피드백 요청문 복사</button><button class='ghost' id='sv'>텍스트 파일 저장</button></div>";
+  h+="<div class='panel'><div class='btns'><button class='ghost' id='cp'>AI 피드백 요청문 복사</button><button class='ghost' id='sv'>텍스트 파일 저장</button></div><p class='mute' id='editstatus' role='status'>답변을 직접 입력하거나 수정하면 이 기기에 자동 저장됩니다.</p>";
   s.items.forEach(function(r,i){
-    h+="<div class='card'><h3>Q"+(i+1)+". "+esc(r.t)+"</h3><p class='mute'>"+esc(r.q)+"</p><div class='ans"+(r.text?"":" none")+"'>"+(r.text?esc(r.text):"인식된 답변이 없습니다. 이 브라우저에서 음성 인식이 지원되지 않거나 목소리가 인식되지 않았어요.")+"</div></div>";
+    h+="<div class='card'><h3>Q"+(i+1)+". "+esc(r.t)+"</h3><p class='mute'>"+esc(r.q)+"</p><label class='mute' for='answer-"+i+"'>인식된 답변을 고치거나, 인식되지 않았다면 직접 입력하세요.</label><textarea class='transcript' id='answer-"+i+"' data-answer='"+i+"' rows='4' placeholder='여기에 답변을 입력하면 AI 피드백 요청문에 포함됩니다.'>"+esc(r.text||"")+"</textarea></div>";
   });
   h+="</div>";
   /* 영상 */
@@ -478,6 +480,12 @@ function view(s){
   $("sess").innerHTML=h;
   var tabs=$("sess").querySelectorAll(".tabs button"),panels=$("sess").querySelectorAll(".panel");
   Array.prototype.forEach.call(tabs,function(b,i){b.onclick=function(){Array.prototype.forEach.call(tabs,function(x,j){x.classList.toggle("on",j===i);panels[j].classList.toggle("on",j===i)})}});
+  var editSaveTimer=null;
+  Array.prototype.forEach.call($("sess").querySelectorAll(".transcript"),function(area){
+    area.oninput=function(){var n=+area.getAttribute("data-answer");s.items[n].text=area.value;var status=$("editstatus");if(status)status.textContent="답변 수정 중…";clearTimeout(editSaveTimer);editSaveTimer=setTimeout(function(){DB.put(s).then(function(){var st=$("editstatus");if(st)st.textContent="수정한 답변을 이 기기에 저장했어요."}).catch(function(){var st=$("editstatus");if(st)st.textContent="저장하지 못했어요. 텍스트 파일로 저장해 주세요."})},500)};
+    area.onchange=function(){clearTimeout(editSaveTimer);DB.put(s).then(function(){var st=$("editstatus");if(st)st.textContent="수정한 답변을 이 기기에 저장했어요."})};
+  });
+  
   function all(){
     var prompt="특성화고 "+(s.major==="e"?"전기전자":"기계금속")+" 분야 면접 연습 영상입니다. 아래 답변 텍스트와 첨부 영상을 함께 보고 학생에게 친절하고 구체적인 피드백을 해 주세요.\n\n각 질문별로 1) 답변의 핵심과 질문 적합성 2) 구체적인 경험·행동·결과가 드러나는지 3) 말의 속도·명료성·불필요한 반복(영상에서 판단 가능한 범위) 4) 표정·시선·자세(영상에서 확인되는 사실만) 5) 잘한 점 2가지와 개선할 점 2가지 6) 학생 말투를 살린 개선 답변 예시를 제시해 주세요. 보이지 않거나 들리지 않는 내용은 추측하지 말고, 답변 글과 영상을 구분해 평가해 주세요. 학생을 낙인찍거나 외모·성격을 단정하지 말고 격려하는 표현을 써 주세요.";
     var answers=s.items.map(function(r,i){return "질문 "+(i+1)+": "+r.t+"\n면접관 질문: "+r.q+"\n학생 음성인식 답변: "+(r.text||"(인식된 답변 없음)")+"\n앱의 연습 피드백: "+r.fb.map(function(f){return (f.w?"개선: ":"좋은 점: ")+f.m}).join("; ")}).join("\n\n");
