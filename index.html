@@ -437,6 +437,7 @@ function view(s){
   var low=s.items.slice().sort(function(a,b){return a.score-b.score})[0];
   var g=avg>=85?"면접 준비가 잘 되어 있어요":avg>=70?"좋아요, 조금만 다듬어 봐요":"연습하면 훨씬 좋아져요";
   var h="<div class='card'><div class='score'><div class='ring' style='--p:"+avg+"'><span>"+avg+"</span></div><div><h2>"+g+"</h2><p class='mute'>"+esc(s.co)+" · "+KL[s.kind]+" · "+(s.major==="e"?"전기전자":"기계금속")+"<br>"+fmt(s.ts)+" · 총 "+total+"분<br>보완할 질문: "+esc(low.t)+"</p></div></div></div>";
+  h+="<div class='card'><h2>휴대폰 AI에게 피드백 받기</h2><p class='mute'>1. 아래 답변 탭에서 ‘AI 피드백 요청문 복사’를 누르세요. 2. 녹화 영상 탭에서 각 답변의 ‘영상 저장’을 눌러 휴대폰에 저장하세요. 3. 원하는 AI 앱에 복사한 요청문과 영상을 첨부해 피드백을 요청하세요.</p><p class='mute'>AI 앱에 따라 영상 첨부·분석 지원 여부와 업로드 제한이 다를 수 있어요. 영상에는 얼굴과 목소리가 담기니 공유할 AI 앱을 확인한 뒤 올려 주세요.</p></div>";
   h+="<div class='tabs' role='tablist'><button class='on' data-p='0'>피드백</button><button data-p='1'>답변 텍스트</button><button data-p='2'>녹화 영상</button></div>";
   /* 피드백 */
   h+="<div class='panel on'>";
@@ -449,7 +450,7 @@ function view(s){
   });
   h+="<div class='card'><h2>영상 다시보기 점검표</h2><ul class='chk'><li>인사할 때 밝은 표정으로 시작했나요?</li><li>시선이 카메라(면접관)를 향했나요?</li><li>어깨와 허리를 펴고 앉았나요?</li><li>손이나 머리를 자주 만지지 않았나요?</li></ul><p class='mute' style='margin-top:8px'>표정과 자세는 앱이 판단하기 어려워 직접 확인해야 해요. 점수는 음성·화면 기준의 간이 분석입니다.</p></div></div>";
   /* 텍스트 */
-  h+="<div class='panel'><div class='btns'><button class='ghost' id='cp'>전체 복사</button><button class='ghost' id='sv'>텍스트 파일 저장</button></div>";
+  h+="<div class='panel'><div class='btns'><button class='ghost' id='cp'>AI 피드백 요청문 복사</button><button class='ghost' id='sv'>텍스트 파일 저장</button></div>";
   s.items.forEach(function(r,i){
     h+="<div class='card'><h3>Q"+(i+1)+". "+esc(r.t)+"</h3><p class='mute'>"+esc(r.q)+"</p><div class='ans"+(r.text?"":" none")+"'>"+(r.text?esc(r.text):"인식된 답변이 없습니다. 이 브라우저에서 음성 인식이 지원되지 않거나 목소리가 인식되지 않았어요.")+"</div></div>";
   });
@@ -467,8 +468,16 @@ function view(s){
   $("sess").innerHTML=h;
   var tabs=$("sess").querySelectorAll(".tabs button"),panels=$("sess").querySelectorAll(".panel");
   Array.prototype.forEach.call(tabs,function(b,i){b.onclick=function(){Array.prototype.forEach.call(tabs,function(x,j){x.classList.toggle("on",j===i);panels[j].classList.toggle("on",j===i)})}});
-  function all(){return s.items.map(function(r,i){return "Q"+(i+1)+". "+r.t+"\n"+r.q+"\n\n답변: "+(r.text||"(인식된 답변 없음)")}).join("\n\n------\n\n")}
-  $("cp").onclick=function(){try{navigator.clipboard.writeText(all()).then(function(){$("cp").textContent="복사되었어요"})}catch(e){$("cp").textContent="복사할 수 없어요"}};
+  function all(){
+    var prompt="특성화고 "+(s.major==="e"?"전기전자":"기계금속")+" 분야 면접 연습 영상입니다. 아래 답변 텍스트와 첨부 영상을 함께 보고 학생에게 친절하고 구체적인 피드백을 해 주세요.\n\n각 질문별로 1) 답변의 핵심과 질문 적합성 2) 구체적인 경험·행동·결과가 드러나는지 3) 말의 속도·명료성·불필요한 반복(영상에서 판단 가능한 범위) 4) 표정·시선·자세(영상에서 확인되는 사실만) 5) 잘한 점 2가지와 개선할 점 2가지 6) 학생 말투를 살린 개선 답변 예시를 제시해 주세요. 보이지 않거나 들리지 않는 내용은 추측하지 말고, 답변 글과 영상을 구분해 평가해 주세요. 학생을 낙인찍거나 외모·성격을 단정하지 말고 격려하는 표현을 써 주세요.";
+    var answers=s.items.map(function(r,i){return "질문 "+(i+1)+": "+r.t+"\n면접관 질문: "+r.q+"\n학생 음성인식 답변: "+(r.text||"(인식된 답변 없음)")+"\n앱의 연습 피드백: "+r.fb.map(function(f){return (f.w?"개선: ":"좋은 점: ")+f.m}).join("; ")}).join("\n\n");
+    return prompt+"\n\n[질문과 답변]\n"+answers+"\n\n첨부된 영상은 질문 순서대로 확인해 주세요.";
+  }
+  $("cp").onclick=function(){
+    var btn=$("cp"),value=all();
+    function fallback(){var ta=document.createElement("textarea");ta.value=value;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.remove();btn.textContent=ok?"복사되었어요. AI 앱에 붙여넣으세요":"복사할 수 없어요. 브라우저 권한을 확인해 주세요."}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(value).then(function(){btn.textContent="복사되었어요. AI 앱에 붙여넣으세요"}).catch(fallback);else fallback();
+  };
   $("sv").onclick=function(){var u=URL.createObjectURL(new Blob([all()],{type:"text/plain;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download="면접답변_"+fmt(s.ts).replace(/[ :]/g,"_")+".txt";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000)};
 }
 $("again").onclick=function(){revoke();fromRec=false;show("home")};
